@@ -1,5 +1,29 @@
 # React + Vite
 
+## Mangaquilla catalog preview
+
+Run `npm install` then `npm run dev`. The storefront requests up to ten
+safe or suggestive titles per page from MangaDex and debounces title search by
+500 ms. Discover manga has up to three pages, loaded only when selected.
+The New Arrivals shelf reuses titles from the first page.
+Vite proxies catalog requests and 256/512 px cover thumbnails for local
+development and `npm run preview`; a static build alone does not provide those
+proxy routes.
+
+`src/features/manga/products.js` holds the local demo inventory. Prices are
+stored in Philippine centavos. MangaDex titles without a matching local SKU
+can be added to the demo cart at a sample price. The previous fictional demo products are no
+longer in the catalog or cart; matching One Piece and Frieren demo cart IDs
+are retained, subject to local stock.
+
+This integration is for a non-transactional preview. Before deploying it as
+a shop, confirm permission with MangaDex under its [API acceptable use
+policy](https://api.mangadex.org/docs/) and [terms of service](https://mangadex.org/compliance/terms/),
+and obtain the appropriate rights to display cover images commercially.
+The API provides series art and cover locale/volume metadata, but that does
+not verify a physical edition, publisher, or ISBN. Match each SKU to the
+actual copy and approved artwork before using an image as its product cover.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
