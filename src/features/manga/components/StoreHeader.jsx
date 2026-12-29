@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Avatar, AvatarFallback } from '../../../components/ui/Avatar.jsx'
 import { InputGroup, InputGroupInput } from '../../../components/ui/InputGroup.jsx'
+import { useAuth } from '../../auth/context/useAuth.js'
 import StoreIcon from './StoreIcon.jsx'
 
 const links = [
@@ -17,6 +19,8 @@ function currentSection() {
 export default function StoreHeader({ query, onQueryChange, onSearch, itemCount, onOpenCart }) {
   const [section, setSection] = useState(currentSection)
   const headerRef = useRef(null)
+  const { user } = useAuth()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const header = headerRef.current
@@ -47,10 +51,15 @@ export default function StoreHeader({ query, onQueryChange, onSearch, itemCount,
   function navigateSection(event, href) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
 
+    event.preventDefault()
+    if (href === '#home' && window.location.pathname !== '/') {
+      navigate('/')
+      return
+    }
+
     const target = document.getElementById(href.slice(1))
     if (!target) return
 
-    event.preventDefault()
     if (window.location.hash !== href) window.history.pushState(null, '', href)
     setSection(href)
 
@@ -69,9 +78,10 @@ export default function StoreHeader({ query, onQueryChange, onSearch, itemCount,
       </a>
       <div className="border-t-2 border-accent bg-surface">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-8 lg:py-4">
-          <a href="#home" aria-label="Benko home" className="col-span-2 w-fit font-display text-[clamp(2rem,4vw,2.5rem)] leading-none font-extrabold uppercase tracking-[.02em] lg:col-span-1">
+          <Link to="/" aria-label="Benko home" onClick={() => window.scrollTo(0, 0)}
+            className="col-span-2 w-fit font-display text-[clamp(2rem,4vw,2.5rem)] leading-none font-extrabold uppercase tracking-[.02em] lg:col-span-1">
             BENKO<span className="text-accent">.</span>
-          </a>
+          </Link>
           <form role="search" aria-label="Product search" onSubmit={(event) => {
             onSearch(event)
             setSection(currentSection())
@@ -92,10 +102,11 @@ export default function StoreHeader({ query, onQueryChange, onSearch, itemCount,
             </InputGroup>
           </form>
           <div className="flex items-center gap-1 sm:gap-3">
-            <a href="#sign-in" aria-label="Account" className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md text-sm font-bold hover:text-link">
+            <Link to={user ? '/account' : '/sign-in'} aria-label="Account"
+              className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md text-sm font-bold hover:text-link">
               <Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar>
               <span className="hidden sm:inline">Account</span>
-            </a>
+            </Link>
             <button type="button" aria-haspopup="dialog" aria-label={`Shopping cart: ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
               onClick={onOpenCart} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm font-bold hover:text-link">
               <StoreIcon name="bag" /><span className="hidden sm:inline">Cart</span>
@@ -106,11 +117,19 @@ export default function StoreHeader({ query, onQueryChange, onSearch, itemCount,
       </div>
       <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl flex-wrap gap-x-4 px-4 text-sm font-bold sm:gap-x-8 sm:px-8">
         {links.map(([href, name]) => (
-          <a key={href} href={href} aria-current={href === section ? 'location' : undefined} onClick={(event) => navigateSection(event, href)}
-            className="inline-flex min-h-11 items-center border-b-2 border-transparent text-muted transition-colors duration-200 hover:text-foreground
-              aria-[current=location]:border-accent aria-[current=location]:text-foreground motion-reduce:transition-none">
-            {name}
-          </a>
+          href === '#home' ? (
+            <Link key={href} to="/" aria-current={href === section ? 'location' : undefined} onClick={(event) => navigateSection(event, href)}
+              className="inline-flex min-h-11 items-center border-b-2 border-transparent text-muted transition-colors duration-200 hover:text-foreground
+                aria-[current=location]:border-accent aria-[current=location]:text-foreground motion-reduce:transition-none">
+              {name}
+            </Link>
+          ) : (
+            <a key={href} href={href} aria-current={href === section ? 'location' : undefined} onClick={(event) => navigateSection(event, href)}
+              className="inline-flex min-h-11 items-center border-b-2 border-transparent text-muted transition-colors duration-200 hover:text-foreground
+                aria-[current=location]:border-accent aria-[current=location]:text-foreground motion-reduce:transition-none">
+              {name}
+            </a>
+          )
         ))}
       </nav>
     </header>

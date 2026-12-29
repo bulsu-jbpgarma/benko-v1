@@ -1,43 +1,74 @@
-import { useEffect, useRef, useState } from 'react'
-import AuthLayout from './layouts/AuthLayout.jsx'
+import { useEffect } from 'react'
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import AuthForm from './features/auth/components/AuthForm.jsx'
+import ProtectedRoute from './features/auth/components/ProtectedRoute.jsx'
+import { AuthProvider } from './features/auth/context/AuthContext.jsx'
+import AccountPage from './features/auth/pages/AccountPage.jsx'
 import HomePage from './features/manga/pages/HomePage.jsx'
+import NotFoundPage from './features/manga/pages/NotFoundPage.jsx'
 
-function getPage() {
-  const hash = window.location.hash
-  if (hash === '#sign-in' || hash === '#sign-up') return hash.slice(1)
-  return 'home'
+const legacyRoutes = { '#home': '/', '#sign-in': '/sign-in', '#sign-up': '/sign-up' }
+
+function LegacyHashRedirect() {
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  useEffect(() => {
+    const hash = window.location.hash
+    if (!hash) return
+
+    const path = legacyRoutes[hash]
+    if (path) {
+      navigate(path, { replace: true })
+      return
+    }
+
+    if (location.pathname !== '/') {
+      navigate({ pathname: '/', hash }, { replace: true })
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+    }, 120)
+    return () => window.clearTimeout(timer)
+  }, [location.pathname, navigate])
+
+  return null
+}
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0)
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+    }, 120)
+    return () => window.clearTimeout(timer)
+  }, [pathname, hash])
+
+  return null
 }
 
 export default function App() {
-  const [page, setPage] = useState(getPage)
-  const signingUp = page === 'sign-up'
-  const previousPage = useRef(page)
-  const titleRef = useRef(null)
-
-  useEffect(() => {
-    function handlePageChange() {
-      setPage(getPage())
-    }
-
-    window.addEventListener('hashchange', handlePageChange)
-    return () => window.removeEventListener('hashchange', handlePageChange)
-  }, [])
-
-  useEffect(() => {
-    const titles = { home: 'Manga Bookstore', 'sign-in': 'Sign in', 'sign-up': 'Create an account' }
-    document.title = `${titles[page]} | Benko`
-    if (previousPage.current !== page) {
-      titleRef.current?.focus()
-      previousPage.current = page
-    }
-  }, [page])
-
-  if (page === 'home') return <HomePage titleRef={titleRef} />
-
   return (
-    <AuthLayout>
-      <AuthForm key={page} signingUp={signingUp} titleRef={titleRef} />
-    </AuthLayout>
+    <BrowserRouter>
+      <AuthProvider>
+        <LegacyHashRedirect />
+        <ScrollToTop />
+        <Routes>
+          <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+          <Route path="/sign-in" element={<AuthForm signingUp={false} />} />
+          <Route path="/sign-up" element={<AuthForm signingUp />} />
+          <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }

@@ -1,4 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Helmet } from 'react-helmet'
+import { useLocation, useNavigate } from 'react-router'
+import AuthLayout from '../../../layouts/AuthLayout.jsx'
+import { useAuth } from '../context/useAuth.js'
 
 const labelClass = 'text-[.8rem] font-semibold tracking-[.04em] uppercase'
 const inputClass = 'min-h-12 w-full rounded-sm border border-field-border bg-field px-3 py-2.5 placeholder:text-muted user-invalid:border-link'
@@ -15,21 +19,36 @@ function GoogleMark() {
   )
 }
 
-export default function AuthForm({ signingUp, titleRef }) {
+export default function AuthForm({ signingUp }) {
   const [message, setMessage] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
+  const titleRef = useRef(null)
+  const { signIn } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    titleRef.current?.focus({ preventScroll: true })
+  }, [])
 
   function handleSubmit(event) {
     event.preventDefault()
-    setMessage('Account authentication isn’t connected yet.')
+    const email = new FormData(event.currentTarget).get('email')
+    signIn(email)
+    navigate(location.state?.from || '/', { replace: true })
   }
 
   return (
-    <section
-      className="min-w-0 self-center rounded-lg border border-border bg-linear-145 from-surface to-background p-[clamp(1.25rem,3vw,2.5rem)] shadow-xl/20"
-      aria-labelledby="auth-title"
-    >
-      <h2
+    <AuthLayout>
+      <Helmet>
+        <title>{signingUp ? 'Create an account' : 'Sign in'} | Benko</title>
+        <meta name="description" content={signingUp ? 'Create a Benko demo account to browse physical manga volumes.' : 'Sign in to your Benko demo account.'} />
+      </Helmet>
+      <section
+        className="min-w-0 self-center rounded-lg border border-border bg-linear-145 from-surface to-background p-[clamp(1.25rem,3vw,2.5rem)] shadow-xl/20"
+        aria-labelledby="auth-title"
+      >
+        <h2
         className="font-display text-[clamp(2.1rem,4vw,2.9rem)] leading-none font-bold tracking-[.04em] uppercase"
         id="auth-title"
         ref={titleRef}
@@ -107,9 +126,10 @@ export default function AuthForm({ signingUp, titleRef }) {
         </a>
       </p>
       <div className="border-t border-border pt-3 text-center text-[.8125rem] text-muted">
-        <p id="auth-preview">Preview only. You can try the form with sample details.</p>
+        <p id="auth-preview">Preview only. Submitting creates a local demo session.</p>
         <p className="mt-2 text-link empty:mt-0" role="status">{message}</p>
       </div>
-    </section>
+      </section>
+    </AuthLayout>
   )
 }

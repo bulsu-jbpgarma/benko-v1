@@ -1,6 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Helmet } from 'react-helmet'
+import { Link } from 'react-router'
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '../../../components/ui/Carousel.jsx'
 import { Pagination, PaginationButton, PaginationContent, PaginationItem } from '../../../components/ui/Pagination.jsx'
+import { useAuth } from '../../auth/context/useAuth.js'
 import CatalogCard from '../components/CatalogCard.jsx'
 import CatalogCardSkeleton from '../components/CatalogCardSkeleton.jsx'
 import FeaturedCarousel from '../components/FeaturedCarousel.jsx'
@@ -169,6 +172,7 @@ function NewArrivals({ items, loading, renderCard }) {
 }
 
 function StoreFooter() {
+  const { user } = useAuth()
   return (
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto grid max-w-7xl gap-7 px-4 py-9 sm:grid-cols-[1fr_auto_auto] sm:gap-12 sm:px-8">
@@ -183,7 +187,7 @@ function StoreFooter() {
           <ul className="mt-2 text-sm text-muted">
             <li><a className="inline-flex min-h-11 items-center hover:text-foreground" href="#catalog">Products</a></li>
             <li><a className="inline-flex min-h-11 items-center hover:text-foreground" href="#new-arrivals">New arrivals</a></li>
-            <li><a className="inline-flex min-h-11 items-center hover:text-foreground" href="#sign-in">Account</a></li>
+            <li><Link className="inline-flex min-h-11 items-center hover:text-foreground" to={user ? '/account' : '/sign-in'}>Account</Link></li>
           </ul>
         </nav>
         <div>
@@ -199,7 +203,8 @@ function StoreFooter() {
   )
 }
 
-export default function HomePage({ titleRef }) {
+export default function HomePage() {
+  const titleRef = useRef(null)
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('')
   const [page, setPage] = useState(1)
@@ -222,6 +227,10 @@ export default function HomePage({ titleRef }) {
     return storeArrival || second.createdAt - first.createdAt
   }).slice(0, arrivalsCount)
   const knownManga = new Map([...initial.items, ...catalog.items].map((manga) => [manga.id, manga]))
+
+  useEffect(() => {
+    if (!window.location.hash) titleRef.current?.focus({ preventScroll: true })
+  }, [])
 
   function updateSearchInput(title) {
     setQuery(title)
@@ -269,6 +278,10 @@ export default function HomePage({ titleRef }) {
 
   return (
     <div id="home">
+      <Helmet>
+        <title>Manga Bookstore | Benko</title>
+        <meta name="description" content="Explore Benko’s catalog of physical manga volumes. Your next chapter starts here." />
+      </Helmet>
       <StoreHeader query={query} onQueryChange={updateSearchInput} onSearch={searchProducts} itemCount={itemCount}
         onOpenCart={() => cartDialog.current.showModal()} />
       <main id="main-content" tabIndex={-1} className="scroll-mt-[var(--store-header-height,0px)]">
