@@ -2,17 +2,17 @@ import { useState } from 'react'
 import Skeleton from '../../../components/ui/Skeleton.jsx'
 import { getCoverProxyUrl } from '../services/mangaMetadata.js'
 
-export function CoverBackdrop({ manga, size = 256 }) {
+export function CoverBackdrop({ manga, size = 256, active = true }) {
   const src = getCoverProxyUrl(manga, size)
+  const [loadedSource, setLoadedSource] = useState(null)
   if (!src) return null
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <img key={src} src={src} alt="" loading="lazy" decoding="async"
-        className="absolute inset-0 size-full scale-125 object-cover blur-[36px]"
-        onError={(event) => { event.currentTarget.hidden = true }} />
-      <div className="absolute inset-0 bg-background/65" />
-    </div>
+    <img key={src} src={src} alt="" aria-hidden="true" loading="lazy" decoding="async"
+      onLoad={() => setLoadedSource(src)}
+      className={`pointer-events-none absolute inset-0 size-full scale-110 object-cover blur-2xl
+        transition-opacity duration-700 motion-reduce:transition-none
+        ${active && loadedSource === src ? 'opacity-100' : 'opacity-0'}`} />
   )
 }
 

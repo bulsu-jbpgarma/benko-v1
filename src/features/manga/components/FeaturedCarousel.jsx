@@ -45,11 +45,16 @@ export default function FeaturedCarousel({ products, loading, onShop }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
       }}
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {products.map((manga, index) => (
+          <CoverBackdrop key={manga.id} manga={manga} size={512} active={index === active} />
+        ))}
+        <div className="absolute inset-0 bg-linear-to-r from-background/95 via-background/85 to-background/60" />
+      </div>
       <div aria-roledescription={product ? 'slide' : undefined} role="group"
         aria-label={product ? `${active + 1} of ${slideCount}` : undefined}
-        className="grid sm:min-h-[max(30rem,calc(100svh-var(--store-header-height,0px)))] sm:grid-cols-2">
-        <div className="flex min-w-0 flex-col items-start justify-center px-5 py-8 sm:px-8 lg:pe-12 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))]
-          bg-[radial-gradient(circle_at_15%_25%,color-mix(in_srgb,var(--color-accent)_12%,transparent),transparent_48%),radial-gradient(circle_at_82%_78%,color-mix(in_srgb,white_9%,transparent),transparent_43%)]">
+        className="relative grid sm:min-h-[max(30rem,calc(100svh-var(--store-header-height,0px)))] sm:grid-cols-2">
+        <div className="flex min-w-0 flex-col items-start justify-center px-5 py-8 sm:px-8 lg:pe-12 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))]">
           <p className="flex items-center gap-3 text-xs font-bold tracking-[.19em] text-link uppercase">
             <span aria-hidden="true" className="h-0.5 w-7 bg-accent" /> Featured manga
           </p>
@@ -76,8 +81,7 @@ export default function FeaturedCarousel({ products, loading, onShop }) {
             {product ? 'Find this series' : 'Browse manga'} <StoreIcon name="arrow" />
           </a>
         </div>
-        <div className="relative isolate h-[clamp(23rem,112vw,35rem)] overflow-hidden border-t border-border bg-field sm:h-auto sm:border-t-0 sm:border-l">
-          <CoverBackdrop manga={product} size={512} />
+        <div className="relative isolate h-[clamp(23rem,112vw,35rem)] overflow-hidden sm:h-auto">
           {(loading || product) && (
             <div className={`absolute inset-x-3 top-3 grid place-items-center [container-type:size] ${loading || slideCount > 1 ? 'bottom-11' : 'bottom-3'}`}>
               <div className="aspect-[2/3] w-[min(100cqw,66.6667cqh)]">

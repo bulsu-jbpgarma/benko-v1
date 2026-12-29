@@ -298,7 +298,7 @@ export default function HomePage({ openCart = false }) {
           else requestSignIn('/cart')
         }} />
       <main id="main-content" tabIndex={-1} className="scroll-mt-[var(--store-header-height,0px)]">
-        <FeaturedCarousel products={initial.items.slice(0, 3)} loading={initial.loading} onShop={updateSearchInput} />
+        <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} onShop={updateSearchInput} />
         <div className="mx-auto max-w-7xl space-y-12 px-4 pt-8 pb-14 sm:space-y-16 sm:px-8 sm:pt-12">
           <CatalogShelf id="catalog" title="Discover manga"
             items={matching} loading={catalog.loading} error={catalog.error} retry={catalog.retry}

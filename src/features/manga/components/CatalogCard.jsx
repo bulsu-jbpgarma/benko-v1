@@ -8,18 +8,21 @@ export default function CatalogCard({ manga, product, quantity, onAdd, onDetails
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-border bg-surface">
       <div className="relative isolate grid place-items-center overflow-hidden border-b border-border bg-field px-3 py-6 sm:px-6">
-        <CoverBackdrop manga={manga} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <CoverBackdrop manga={manga} />
+          <div className="absolute inset-0 bg-background/65" />
+        </div>
         <ProductCover manga={manga} className="w-full max-w-36" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
         <div className="group relative min-h-11 space-y-1">
-          <p className="text-xs font-bold tracking-wider text-muted uppercase">{manga.genres[0] ?? 'Manga'}</p>
-          <h3 className="text-base leading-tight font-bold break-words sm:text-lg">
+          <p className="truncate text-xs font-bold tracking-wider text-muted uppercase">{manga.genres[0] ?? 'Manga'}</p>
+          <h3 className="min-h-[2lh] text-base leading-tight font-bold sm:text-lg">
             <button type="button" className="text-left group-hover:text-link after:absolute after:inset-0" onClick={() => onDetails(manga)}>
-              {manga.title}
+              <span className="line-clamp-2 wrap-anywhere">{manga.title}</span>
             </button>
           </h3>
-          {manga.authors.length > 0 && <p className="text-sm break-words text-muted">{manga.authors.join(', ')}</p>}
+          <p className="min-h-lh truncate text-sm text-muted">{manga.authors.join(', ')}</p>
         </div>
         <div className="mt-auto space-y-2.5 border-t border-border pt-3">
           {product ? (
