@@ -224,6 +224,7 @@ export default function HomePage({ openCart = false }) {
     return storeArrival || second.createdAt - first.createdAt
   }).slice(0, arrivalsCount)
   const knownManga = new Map([...initial.items, ...catalog.items].map((manga) => [manga.id, manga]))
+  const filteredPageCount = genre ? Math.max(1, Math.ceil(matching.length / mangaPageSize)) : catalog.pageCount
 
   useEffect(() => {
     if (openCart) cartDialog.current?.showModal()
@@ -248,19 +249,6 @@ export default function HomePage({ openCart = false }) {
     if (searching || value === genre) return
     setGenre(value)
     setPage(1)
-  }
-
-  function searchProducts(event) {
-    event.preventDefault()
-    const heading = document.getElementById('catalog')
-    if (!heading) return
-
-    if (window.location.hash !== '#catalog') window.history.pushState(null, '', '#catalog')
-    heading.focus({ preventScroll: true })
-    heading.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      block: 'start',
-    })
   }
 
   function renderCard(manga) {
@@ -291,7 +279,7 @@ export default function HomePage({ openCart = false }) {
         <title>Manga Bookstore | Benko</title>
         <meta name="description" content="Explore Benko’s catalog of physical manga volumes. Your next chapter starts here." />
       </Helmet>
-      <StoreHeader query={query} onQueryChange={updateSearchInput} onSearch={searchProducts} itemCount={itemCount}
+      <StoreHeader manga={[...knownManga.values()]} itemCount={itemCount}
         onOpenCart={() => {
           if (user) cartDialog.current.showModal()
           else requestSignIn('/cart')
@@ -303,7 +291,7 @@ export default function HomePage({ openCart = false }) {
             items={matching} loading={catalog.loading} error={catalog.error} retry={catalog.retry}
             empty={emptyMessage} filtered={searching || Boolean(genre)}
             pagination={<div className={searching ? 'invisible' : undefined}>
-              <CatalogPagination page={page} pageCount={(searching ? initial.pageCount : catalog.pageCount) ?? initial.pageCount ?? 1}
+              <CatalogPagination page={page} pageCount={(searching ? initial.pageCount : filteredPageCount) ?? initial.pageCount ?? 1}
                 disabled={searching || (!catalog.loading && matching.length === 0)} onPageChange={changePage} />
             </div>}
             onClearSearch={searching ? () => { updateSearchInput(''); document.getElementById('catalog')?.focus() } : undefined}

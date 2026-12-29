@@ -8,6 +8,7 @@ const paths = {
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   close: 'm6 6 12 12M18 6 6 18',
+  menu: 'M4 6h16M4 12h16M4 18h16',
 }
 
 export default function StoreIcon({ name, className = 'size-5 shrink-0' }) {
