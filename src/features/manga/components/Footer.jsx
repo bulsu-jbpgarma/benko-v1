@@ -18,7 +18,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto grid max-w-7xl gap-7 px-4 py-8 sm:grid-cols-[minmax(0,1.5fr)_minmax(10rem,1fr)_minmax(10rem,1fr)] sm:gap-10 sm:px-8">
-        <section aria-labelledby="footer-brand">
+        <section id="about" aria-labelledby="footer-brand">
           <h2 id="footer-brand" className="font-display text-3xl leading-none font-extrabold uppercase tracking-[.02em]">
             BENKO<span className="text-accent">.</span>
           </h2>

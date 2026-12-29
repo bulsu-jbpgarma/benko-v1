@@ -256,7 +256,8 @@ export default function HomePage({ openCart = false }) {
       <main id="main-content" tabIndex={-1} className="flex-1 scroll-mt-[var(--store-header-height,0px)]">
         <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} onShop={updateSearchInput} />
         <div className="mx-auto max-w-7xl space-y-12 px-4 pt-8 pb-14 sm:space-y-16 sm:px-8 sm:pt-12">
-          <CatalogShelf id="catalog" title="Discover manga"
+          <NewArrivals items={arrivals} loading={initial.loading} renderCard={renderCard} />
+          <CatalogShelf id="catalog" title="Explore manga"
             items={matching} loading={catalog.loading} error={catalog.error} retry={catalog.retry}
             empty={emptyMessage} filtered={searching || Boolean(genre)}
             pagination={<div className={searching ? 'invisible' : undefined}>
@@ -267,7 +268,6 @@ export default function HomePage({ openCart = false }) {
             renderCard={renderCard}>
             <GenreFilter value={genre} onChange={changeGenre} disabled={searching} />
           </CatalogShelf>
-          <NewArrivals items={arrivals} loading={initial.loading} renderCard={renderCard} />
         </div>
       </main>
       <Footer />

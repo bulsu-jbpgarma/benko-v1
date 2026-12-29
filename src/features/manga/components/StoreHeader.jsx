@@ -7,8 +7,8 @@ import StoreIcon from './StoreIcon.jsx'
 
 const links = [
   ['#home', 'Home'],
-  ['#catalog', 'Products'],
   ['#new-arrivals', 'New Arrivals'],
+  ['#catalog', 'Products'],
   ['#about', 'About Us'],
 ]
 
