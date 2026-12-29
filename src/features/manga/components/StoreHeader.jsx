@@ -12,6 +12,9 @@ const links = [
   ['#about', 'About Us'],
 ]
 
+const profileClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md text-sm font-bold hover:text-link'
+const profileLinkClass = 'flex min-h-11 w-full items-center rounded-sm px-3 text-left text-sm font-bold hover:bg-field'
+
 function currentSection() {
   return links.find(([href]) => href === window.location.hash)?.[0] ?? '#home'
 }
@@ -19,8 +22,9 @@ function currentSection() {
 export default function StoreHeader({ query, onQueryChange, onSearch, itemCount, onOpenCart }) {
   const [section, setSection] = useState(currentSection)
   const headerRef = useRef(null)
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
   const navigate = useNavigate()
+  const displayName = user?.displayName || user?.username || user?.email?.split('@')[0] || 'Account'
 
   useEffect(() => {
     const header = headerRef.current
@@ -102,12 +106,29 @@ export default function StoreHeader({ query, onQueryChange, onSearch, itemCount,
             </InputGroup>
           </form>
           <div className="flex items-center gap-1 sm:gap-3">
-            <Link to={user ? '/account' : '/sign-in'} aria-label="Account"
-              className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md text-sm font-bold hover:text-link">
-              <Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar>
-              <span className="hidden sm:inline">Account</span>
-            </Link>
-            <button type="button" aria-haspopup="dialog" aria-label={`Shopping cart: ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+            {user ? (
+              <details className="relative" onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+              }} onKeyDown={(event) => {
+                if (event.key !== 'Escape' || !event.currentTarget.open) return
+                event.currentTarget.open = false
+                event.currentTarget.querySelector('summary').focus()
+              }}>
+                <summary className={`${profileClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`} title={displayName}>
+                  <Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar>
+                  <span className="max-w-14 truncate sm:max-w-32">{displayName}</span>
+                </summary>
+                <div className="absolute end-0 z-10 mt-1 w-36 rounded-sm border border-border bg-surface p-1 shadow-lg">
+                  <Link to="/account" className={profileLinkClass}>My Account</Link>
+                  <button type="button" className={profileLinkClass} onClick={signOut}>Logout</button>
+                </div>
+              </details>
+            ) : (
+              <Link to="/sign-in" aria-label="Sign in" className={profileClass}>
+                <Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar>
+              </Link>
+            )}
+            <button type="button" aria-haspopup={user ? 'dialog' : undefined} aria-label={`Shopping cart: ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
               onClick={onOpenCart} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm font-bold hover:text-link">
               <StoreIcon name="bag" /><span className="hidden sm:inline">Cart</span>
               <span className="min-w-5 rounded-sm bg-action px-1 text-center tabular-nums">{itemCount}</span>

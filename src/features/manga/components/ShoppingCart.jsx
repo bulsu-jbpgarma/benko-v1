@@ -1,14 +1,15 @@
+import { Link } from 'react-router'
 import formatPrice from '../formatPrice.js'
 import ProductCover from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
 
 const quantityButton = 'grid size-11 place-items-center rounded-sm border border-field-border hover:bg-field disabled:cursor-default disabled:opacity-45'
 
-export default function ShoppingCart({ dialogRef, items, onQuantityChange }) {
+export default function ShoppingCart({ dialogRef, items, onQuantityChange, onClose }) {
   const subtotal = items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0)
 
   return (
-    <dialog ref={dialogRef} aria-labelledby="cart-heading"
+    <dialog ref={dialogRef} onClose={onClose} aria-labelledby="cart-heading"
       className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-md overflow-y-auto border-l border-border bg-surface text-foreground backdrop:bg-black/70">
       <header className="flex items-center justify-between gap-4 border-b border-border p-5">
         <h2 id="cart-heading" className="font-display text-3xl font-bold uppercase">Shopping cart</h2>
@@ -56,6 +57,9 @@ export default function ShoppingCart({ dialogRef, items, onQuantityChange }) {
               <span>Subtotal</span><span>{formatPrice(subtotal)}</span>
             </p>
             <p className="mt-2 text-sm text-muted">This is a sample cart. Checkout is not available yet.</p>
+            <Link to="/checkout" className="mt-4 inline-flex min-h-11 items-center rounded-sm bg-action px-4 font-bold hover:bg-action-hover">
+              Checkout preview
+            </Link>
           </div>
         </>
       )}

@@ -23,7 +23,8 @@ export default function useCart() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(cart))
+      if (Object.keys(cart).length) localStorage.setItem(storageKey, JSON.stringify(cart))
+      else localStorage.removeItem(storageKey)
     } catch {
       // The cart still works in memory when storage is unavailable.
     }
@@ -43,5 +44,5 @@ export default function useCart() {
   const items = Object.entries(cart).map(([id, entry]) => ({ product: getCartProduct(id), ...entry }))
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
 
-  return { items, itemCount, changeQuantity }
+  return { items, itemCount, changeQuantity, clearCart: () => setCart({}) }
 }

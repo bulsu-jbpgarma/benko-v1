@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '../../../components/ui/Carousel.jsx'
 import { Pagination, PaginationButton, PaginationContent, PaginationItem } from '../../../components/ui/Pagination.jsx'
 import { useAuth } from '../../auth/context/useAuth.js'
@@ -12,7 +12,6 @@ import MangaDetails from '../components/MangaDetails.jsx'
 import ShoppingCart from '../components/ShoppingCart.jsx'
 import StoreHeader from '../components/StoreHeader.jsx'
 import StoreIcon from '../components/StoreIcon.jsx'
-import useCart from '../hooks/useCart.js'
 import useMangaCatalog from '../hooks/useMangaCatalog.js'
 import { getProduct } from '../products.js'
 import { mangaPageSize } from '../services/mangaDex.js'
@@ -203,16 +202,19 @@ function StoreFooter() {
   )
 }
 
-export default function HomePage() {
+export default function HomePage({ openCart = false }) {
   const titleRef = useRef(null)
-  const [query, setQuery] = useState('')
-  const [genre, setGenre] = useState('')
-  const [page, setPage] = useState(1)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const browsing = location.state?.browsing
+  const [query, setQuery] = useState(browsing?.query ?? '')
+  const [genre, setGenre] = useState(browsing?.genre ?? '')
+  const [page, setPage] = useState(browsing?.page ?? 1)
   const [announcement, setAnnouncement] = useState('')
   const [selectedManga, setSelectedManga] = useState(null)
   const cartDialog = useRef(null)
   const mangaDialog = useRef(null)
-  const { items, itemCount, changeQuantity } = useCart()
+  const { user, items, itemCount, changeQuantity } = useAuth()
   const searching = Boolean(query.trim())
   const initial = useMangaCatalog()
   const browse = useMangaCatalog('', !searching && page > 1, page)
@@ -231,6 +233,14 @@ export default function HomePage() {
   useEffect(() => {
     if (!window.location.hash) titleRef.current?.focus({ preventScroll: true })
   }, [])
+
+  useEffect(() => {
+    if (openCart) cartDialog.current?.showModal()
+  }, [openCart])
+
+  function requestSignIn(from, intent) {
+    navigate('/sign-in', { state: { from, intent, browsing: { query, genre, page } } })
+  }
 
   function updateSearchInput(title) {
     setQuery(title)
@@ -267,6 +277,11 @@ export default function HomePage() {
     const quantity = items.find((item) => item.product.id === product?.id)?.quantity ?? 0
     return <CatalogCard manga={manga} product={product} quantity={quantity}
       onAdd={(item, title) => {
+        if (!user) {
+          const { pathname, search, hash } = window.location
+          requestSignIn(pathname + search + hash, { type: 'add-to-cart', productId: item.id, title })
+          return
+        }
         changeQuantity(item, 1, title)
         setAnnouncement(`${title}, volume ${item.volume}. ${quantity + 1} in your cart.`)
       }}
@@ -283,7 +298,10 @@ export default function HomePage() {
         <meta name="description" content="Explore Benko’s catalog of physical manga volumes. Your next chapter starts here." />
       </Helmet>
       <StoreHeader query={query} onQueryChange={updateSearchInput} onSearch={searchProducts} itemCount={itemCount}
-        onOpenCart={() => cartDialog.current.showModal()} />
+        onOpenCart={() => {
+          if (user) cartDialog.current.showModal()
+          else requestSignIn('/cart')
+        }} />
       <main id="main-content" tabIndex={-1} className="scroll-mt-[var(--store-header-height,0px)]">
         <FeaturedCarousel products={initial.items.slice(0, 3)} loading={initial.loading} onShop={updateSearchInput} titleRef={titleRef} />
         <div className="mx-auto max-w-7xl space-y-12 px-4 pt-8 pb-14 sm:space-y-16 sm:px-8 sm:pt-12">
@@ -304,12 +322,13 @@ export default function HomePage() {
       <StoreFooter />
       <p role="status" className="sr-only">{announcement}</p>
       <MangaDetails dialogRef={mangaDialog} manga={selectedManga} product={getProduct(selectedManga?.id)} />
-      <ShoppingCart dialogRef={cartDialog}
+      {user && <ShoppingCart dialogRef={cartDialog}
+        onClose={openCart ? () => navigate('/', { replace: true, state: { browsing: { query, genre, page } } }) : undefined}
         items={items.map((item) => {
           const manga = knownManga.get(item.product.mangaId)
           return { ...item, manga, title: manga?.title || item.title || item.product.sku || 'Manga volume' }
         })}
-        onQuantityChange={changeQuantity} />
+        onQuantityChange={changeQuantity} />}
     </div>
   )
 }

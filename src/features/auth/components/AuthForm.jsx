@@ -27,6 +27,7 @@ export default function AuthForm({ signingUp }) {
   const { signIn } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const submitted = useRef(false)
 
   useEffect(() => {
     titleRef.current?.focus({ preventScroll: true })
@@ -34,6 +35,7 @@ export default function AuthForm({ signingUp }) {
 
   function handleSubmit(event) {
     event.preventDefault()
+    if (submitted.current) return
     const data = new FormData(event.currentTarget)
     const email = String(data.get('email') || '').trim()
     const password = String(data.get('password') || '')
@@ -43,7 +45,13 @@ export default function AuthForm({ signingUp }) {
       return
     }
 
-    if (signIn(email)) navigate(location.state?.from || '/', { replace: true })
+    if (signIn(email, location.state?.intent)) {
+      submitted.current = true
+      navigate(location.state?.from || '/', {
+        replace: true,
+        state: { browsing: location.state?.browsing },
+      })
+    }
   }
 
   return (
@@ -67,6 +75,9 @@ export default function AuthForm({ signingUp }) {
       <p className="mt-2 mb-5 text-muted">
         {signingUp ? 'Start your next manga adventure.' : 'Welcome back, manga reader.'}
       </p>
+      {location.state?.intent?.type === 'add-to-cart' && (
+        <p className="mb-4 text-link">Please sign in to add items to your cart.</p>
+      )}
 
       <form className="grid gap-3" onSubmit={handleSubmit} method="post" aria-describedby="auth-preview">
         <div className="grid gap-1.5">
@@ -131,7 +142,7 @@ export default function AuthForm({ signingUp }) {
 
       <p className="mt-3 text-center text-sm text-muted">
         {signingUp ? 'Already have an account?' : 'New here?'}{' '}
-        <Link className="inline-flex min-h-11 items-center text-link underline underline-offset-2" to={signingUp ? '/sign-in' : '/sign-up'}>
+        <Link replace state={location.state} className="inline-flex min-h-11 items-center text-link underline underline-offset-2" to={signingUp ? '/sign-in' : '/sign-up'}>
           {signingUp ? 'Sign in' : 'Create an account'}
         </Link>
       </p>

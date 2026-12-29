@@ -6,33 +6,19 @@ import { AuthProvider } from './features/auth/context/AuthContext.jsx'
 import AccountPage from './features/auth/pages/AccountPage.jsx'
 import HomePage from './features/manga/pages/HomePage.jsx'
 import NotFoundPage from './features/manga/pages/NotFoundPage.jsx'
+import CheckoutPage from './features/manga/pages/CheckoutPage.jsx'
 
 const legacyRoutes = { '#home': '/', '#sign-in': '/sign-in', '#sign-up': '/sign-up' }
 
 function LegacyHashRedirect() {
   const navigate = useNavigate()
-  const location = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
-    const hash = window.location.hash
-    if (!hash) return
-
+    if (pathname !== '/') return
     const path = legacyRoutes[hash]
-    if (path) {
-      navigate(path, { replace: true })
-      return
-    }
-
-    if (location.pathname !== '/') {
-      navigate({ pathname: '/', hash }, { replace: true })
-      return
-    }
-
-    const timer = window.setTimeout(() => {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
-    }, 120)
-    return () => window.clearTimeout(timer)
-  }, [location.pathname, navigate])
+    if (path) navigate(path, { replace: true })
+  }, [pathname, hash, navigate])
 
   return null
 }
@@ -62,10 +48,13 @@ export default function App() {
         <LegacyHashRedirect />
         <ScrollToTop />
         <Routes>
-          <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/sign-in" element={<AuthForm signingUp={false} />} />
           <Route path="/sign-up" element={<AuthForm signingUp />} />
           <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
+          <Route path="/account/orders" element={<ProtectedRoute><AccountPage orders /></ProtectedRoute>} />
+          <Route path="/cart" element={<ProtectedRoute><HomePage openCart /></ProtectedRoute>} />
+          <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </AuthProvider>

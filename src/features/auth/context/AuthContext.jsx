@@ -1,13 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DEMO_EMAIL } from '../demoCredentials.js'
 import { AuthContext } from './authContext.js'
+import useCart from '../../manga/hooks/useCart.js'
+import { getCartProduct } from '../../manga/products.js'
 
 const storageKey = 'benko-session'
 
 function loadUser() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey))
-    return saved?.email?.toLowerCase() === DEMO_EMAIL ? { email: DEMO_EMAIL } : null
+    if (saved?.email?.toLowerCase() !== DEMO_EMAIL) return null
+    return {
+      email: DEMO_EMAIL,
+      displayName: typeof saved.displayName === 'string' ? saved.displayName.trim() : '',
+      username: typeof saved.username === 'string' ? saved.username.trim() : '',
+    }
   } catch {
     return null
   }
@@ -15,6 +22,7 @@ function loadUser() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(loadUser)
+  const { items, itemCount, changeQuantity, clearCart } = useCart()
 
   useEffect(() => {
     try {
@@ -25,15 +33,27 @@ export function AuthProvider({ children }) {
     }
   }, [user])
 
-  const value = useMemo(() => ({
+  const value = {
     user,
-    signIn: (email) => {
+    items: user ? items : [],
+    itemCount: user ? itemCount : 0,
+    changeQuantity: (product, difference, title) => {
+      if (user) changeQuantity(product, difference, title)
+    },
+    signIn: (email, intent) => {
       if (String(email).trim().toLowerCase() !== DEMO_EMAIL) return false
-      setUser({ email: DEMO_EMAIL })
+      setUser(user ?? { email: DEMO_EMAIL })
+      if (intent?.type === 'add-to-cart' && typeof intent.productId === 'string') {
+        const product = getCartProduct(intent.productId)
+        if (product?.stock) changeQuantity(product, 1, intent.title)
+      }
       return true
     },
-    signOut: () => setUser(null),
-  }), [user])
+    signOut: () => {
+      clearCart()
+      setUser(null)
+    },
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
