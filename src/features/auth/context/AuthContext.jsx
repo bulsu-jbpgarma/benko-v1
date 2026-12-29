@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { DEMO_EMAIL } from '../demoCredentials.js'
 import { AuthContext } from './authContext.js'
 
 const storageKey = 'benko-session'
@@ -6,7 +7,7 @@ const storageKey = 'benko-session'
 function loadUser() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey))
-    return typeof saved?.email === 'string' && saved.email ? { email: saved.email } : null
+    return saved?.email?.toLowerCase() === DEMO_EMAIL ? { email: DEMO_EMAIL } : null
   } catch {
     return null
   }
@@ -26,7 +27,11 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     user,
-    signIn: (email) => setUser({ email: String(email).trim() }),
+    signIn: (email) => {
+      if (String(email).trim().toLowerCase() !== DEMO_EMAIL) return false
+      setUser({ email: DEMO_EMAIL })
+      return true
+    },
     signOut: () => setUser(null),
   }), [user])
 

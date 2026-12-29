@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet'
 import { Link, useLocation, useNavigate } from 'react-router'
 import AuthLayout from '../../../layouts/AuthLayout.jsx'
+import { DEMO_EMAIL, DEMO_PASSWORD } from '../demoCredentials.js'
 import { useAuth } from '../context/useAuth.js'
 
 const labelClass = 'text-[.8rem] font-semibold tracking-[.04em] uppercase'
@@ -33,9 +34,16 @@ export default function AuthForm({ signingUp }) {
 
   function handleSubmit(event) {
     event.preventDefault()
-    const email = new FormData(event.currentTarget).get('email')
-    signIn(email)
-    navigate(location.state?.from || '/', { replace: true })
+    const data = new FormData(event.currentTarget)
+    const email = String(data.get('email') || '').trim()
+    const password = String(data.get('password') || '')
+
+    if (email.toLowerCase() !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
+      setMessage('Incorrect email or password. Use the demo credentials below.')
+      return
+    }
+
+    if (signIn(email)) navigate(location.state?.from || '/', { replace: true })
   }
 
   return (
@@ -64,7 +72,7 @@ export default function AuthForm({ signingUp }) {
         <div className="grid gap-1.5">
           <label className={labelClass} htmlFor="email">Email address</label>
           <input className={inputClass} id="email" name="email" type="email" autoComplete="username"
-            placeholder={signingUp ? 'you@example.com' : 'admin123@gmail.com'} required />
+            placeholder={signingUp ? 'you@example.com' : DEMO_EMAIL} required />
         </div>
 
         <div className="grid gap-1.5">
@@ -78,7 +86,7 @@ export default function AuthForm({ signingUp }) {
               autoComplete={signingUp ? 'new-password' : 'current-password'}
               autoCapitalize="none"
               spellCheck={false}
-              placeholder={signingUp ? undefined : '1234567890'}
+              placeholder={signingUp ? undefined : DEMO_PASSWORD}
               aria-describedby={signingUp ? 'password-hint' : undefined}
               minLength={signingUp ? 8 : undefined}
               required
