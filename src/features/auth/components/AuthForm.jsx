@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import AuthLayout from '../../../layouts/AuthLayout.jsx'
 import { useAuth } from '../context/useAuth.js'
 
@@ -63,7 +63,8 @@ export default function AuthForm({ signingUp }) {
       <form className="grid gap-3" onSubmit={handleSubmit} method="post" aria-describedby="auth-preview">
         <div className="grid gap-1.5">
           <label className={labelClass} htmlFor="email">Email address</label>
-          <input className={inputClass} id="email" name="email" type="email" autoComplete="username" placeholder="you@example.com" required />
+          <input className={inputClass} id="email" name="email" type="email" autoComplete="username"
+            placeholder={signingUp ? 'you@example.com' : 'admin123@gmail.com'} required />
         </div>
 
         <div className="grid gap-1.5">
@@ -77,6 +78,7 @@ export default function AuthForm({ signingUp }) {
               autoComplete={signingUp ? 'new-password' : 'current-password'}
               autoCapitalize="none"
               spellCheck={false}
+              placeholder={signingUp ? undefined : '1234567890'}
               aria-describedby={signingUp ? 'password-hint' : undefined}
               minLength={signingUp ? 8 : undefined}
               required
@@ -121,9 +123,9 @@ export default function AuthForm({ signingUp }) {
 
       <p className="mt-3 text-center text-sm text-muted">
         {signingUp ? 'Already have an account?' : 'New here?'}{' '}
-        <a className="inline-flex min-h-11 items-center text-link underline underline-offset-2" href={signingUp ? '#sign-in' : '#sign-up'}>
+        <Link className="inline-flex min-h-11 items-center text-link underline underline-offset-2" to={signingUp ? '/sign-in' : '/sign-up'}>
           {signingUp ? 'Sign in' : 'Create an account'}
-        </a>
+        </Link>
       </p>
       <div className="border-t border-border pt-3 text-center text-[.8125rem] text-muted">
         <p id="auth-preview">Preview only. Submitting creates a local demo session.</p>
