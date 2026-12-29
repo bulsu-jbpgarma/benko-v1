@@ -11,11 +11,11 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-border bg-surface">
       <div className="relative isolate grid place-items-center overflow-hidden border-b border-border bg-field px-3 py-6 sm:px-6">
-        <Link to={details} state={state} onClick={onDetails} tabIndex={-1} aria-label={`View ${manga.title}`} className="relative z-0 grid w-full place-items-center">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-            <CoverBackdrop manga={manga} />
-            <div className="absolute inset-0 bg-background/65" />
-          </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <CoverBackdrop manga={manga} />
+          <div className="absolute inset-0 bg-background/65" />
+        </div>
+        <Link to={details} state={state} onClick={onDetails} tabIndex={-1} aria-label={`View ${manga.title}`} className="relative z-[1] grid w-full place-items-center">
           <ProductCover manga={manga} className="w-full max-w-36" />
         </Link>
         <button type="button" disabled aria-label="Add to wishlist (not available yet)" title="Wishlist coming soon"
