@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { mangaPageSize, mangaQuery } from './src/features/manga/services/mangaDex.js'
+import { getCoverUrl } from './src/features/manga/services/mangaMetadata.js'
 
 const proxy = {
   '^/api/mangadex/manga(?:\\?|$)': mangaDexProxy('https://api.mangadex.org', (path) => {
@@ -9,8 +10,13 @@ const proxy = {
     const page = Number(params.get('offset')) / mangaPageSize + 1
     return `/manga?${mangaQuery(params.get('title')?.trim(), page)}`
   }),
-  '^/api/mangadex/covers/[0-9a-f-]{36}/[\\w-]+\\.(?:jpe?g|png|webp|gif|avif)\\.(?:256|512)\\.jpg$':
-    mangaDexProxy('https://uploads.mangadex.org', (path) => path.replace(/^\/api\/mangadex/, '')),
+  '^/api/mangadex/cover(?:\\?|$)': mangaDexProxy('https://uploads.mangadex.org', (path) => {
+    const params = new URLSearchParams(path.split('?')[1])
+    const manga = params.get('manga') || ''
+    const file = params.get('file') || ''
+    const url = getCoverUrl({ id: manga, cover: { fileName: file } }, Number(params.get('size')))
+    return url ? new URL(url).pathname : '/not-found'
+  }),
 }
 
 function mangaDexProxy(target, rewrite) {

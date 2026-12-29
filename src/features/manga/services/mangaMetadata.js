@@ -43,3 +43,15 @@ export function getCoverUrl(manga, size = 256) {
   if (!mangaIdPattern.test(text(manga?.id)) || !coverFilePattern.test(text(fileName))) return null
   return `https://uploads.mangadex.org/covers/${manga.id}/${fileName}.${size === 512 ? 512 : 256}.jpg`
 }
+
+// Single-segment proxy path so Vercel always routes it to the API function.
+export function getCoverProxyUrl(manga, size = 256) {
+  const fileName = manga?.cover?.fileName
+  if (!mangaIdPattern.test(text(manga?.id)) || !coverFilePattern.test(text(fileName))) return null
+  const params = new URLSearchParams({
+    manga: text(manga.id),
+    file: text(fileName),
+    size: size === 512 ? '512' : '256',
+  })
+  return `/api/mangadex/cover?${params}`
+}

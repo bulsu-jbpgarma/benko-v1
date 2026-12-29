@@ -1,7 +1,7 @@
 import { mangaPageSize, mangaQuery } from '../../src/features/manga/services/mangaDex.js'
+import { getCoverUrl } from '../../src/features/manga/services/mangaMetadata.js'
 
 const userAgent = 'Benko/1.0 (physical manga catalog preview)'
-const coverPattern = /^covers\/[0-9a-f-]{36}\/[\w-]+\.(?:jpe?g|png|webp|gif|avif)\.(?:256|512)\.jpg$/i
 
 function upstreamFor(pathname, searchParams) {
   if (pathname === 'manga') {
@@ -11,8 +11,10 @@ function upstreamFor(pathname, searchParams) {
     return `https://api.mangadex.org/manga?${mangaQuery(title, page)}`
   }
 
-  if (coverPattern.test(pathname)) {
-    return `https://uploads.mangadex.org/${pathname}`
+  if (pathname === 'cover') {
+    const manga = searchParams.get('manga')?.trim() || ''
+    const file = searchParams.get('file')?.trim() || ''
+    return getCoverUrl({ id: manga, cover: { fileName: file } }, Number(searchParams.get('size')))
   }
 
   return null
@@ -26,14 +28,13 @@ export async function GET(request) {
   const upstream = upstreamFor(path, url.searchParams)
   if (!upstream) return new Response('Not found', { status: 404 })
 
+  const isCover = path === 'cover'
   const headers = new Headers({
-    Accept: path === 'manga' ? 'application/json' : 'image/avif,image/webp,image/jpeg,image/png,*/*;q=0.8',
+    Accept: isCover ? 'image/avif,image/webp,image/jpeg,image/png,*/*;q=0.8' : 'application/json',
     'User-Agent': userAgent,
   })
 
-  if (path !== 'manga') {
-    headers.set('Referer', 'https://mangadex.org/')
-  }
+  if (isCover) headers.set('Referer', 'https://mangadex.org/')
 
   try {
     const response = await fetch(upstream, { headers, signal: AbortSignal.timeout(10000) })
@@ -41,9 +42,9 @@ export async function GET(request) {
       status: response.status,
       headers: {
         'Content-Type': response.headers.get('content-type') || 'application/octet-stream',
-        'Cache-Control': path === 'manga'
-          ? 'public, max-age=300, s-maxage=3600'
-          : 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',
+        'Cache-Control': !response.ok ? 'no-store' : isCover
+          ? 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400'
+          : 'public, max-age=300, s-maxage=3600',
       },
     })
 
