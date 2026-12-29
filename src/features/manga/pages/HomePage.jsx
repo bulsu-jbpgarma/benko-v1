@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '../../../components/ui/Carousel.jsx'
 import { Pagination, PaginationButton, PaginationContent, PaginationItem } from '../../../components/ui/Pagination.jsx'
 import { useAuth } from '../../auth/context/useAuth.js'
 import CatalogCard from '../components/CatalogCard.jsx'
 import CatalogCardSkeleton from '../components/CatalogCardSkeleton.jsx'
 import FeaturedCarousel from '../components/FeaturedCarousel.jsx'
+import Footer from '../components/Footer.jsx'
 import GenreFilter from '../components/GenreFilter.jsx'
 import ShoppingCart from '../components/ShoppingCart.jsx'
 import StoreHeader from '../components/StoreHeader.jsx'
@@ -169,38 +170,6 @@ function NewArrivals({ items, loading, renderCard }) {
   )
 }
 
-function StoreFooter() {
-  const { user } = useAuth()
-  return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-7 px-4 py-9 sm:grid-cols-[1fr_auto_auto] sm:gap-12 sm:px-8">
-        <section aria-labelledby="about">
-          <h2 id="about" tabIndex={-1} className="w-fit scroll-mt-[var(--store-header-height,0px)] font-display text-3xl leading-none font-extrabold uppercase tracking-[.02em]">
-            About BENKO<span className="text-accent">.</span>
-          </h2>
-          <p className="mt-2 max-w-[39ch] text-muted">A manga bookstore for collectors and first-time fans. Discover series and browse physical editions for your shelf. Your next chapter starts here.</p>
-        </section>
-        <nav aria-label="Shop links">
-          <p className="text-xs font-bold tracking-widest text-link uppercase">Shop</p>
-          <ul className="mt-2 text-sm text-muted">
-            <li><a className="inline-flex min-h-11 items-center hover:text-foreground" href="#catalog">Products</a></li>
-            <li><a className="inline-flex min-h-11 items-center hover:text-foreground" href="#new-arrivals">New arrivals</a></li>
-            <li><Link className="inline-flex min-h-11 items-center hover:text-foreground" to={user ? '/account' : '/sign-in'}>Account</Link></li>
-          </ul>
-        </nav>
-        <div>
-          <p className="text-xs font-bold tracking-widest text-link uppercase">Catalog preview</p>
-          <p className="mt-3 max-w-[28ch] text-sm text-muted">Sample inventory and prices in Philippine pesos. Checkout is unavailable.</p>
-          <p className="mt-2 text-sm text-muted">Manga metadata and series covers from <a className="text-link underline" href="https://mangadex.org/">MangaDex</a>.</p>
-        </div>
-      </div>
-      <div className="border-t border-border">
-        <p className="mx-auto max-w-7xl px-4 py-4 text-sm text-muted sm:px-8">© {new Date().getFullYear()} Benko</p>
-      </div>
-    </footer>
-  )
-}
-
 export default function HomePage({ openCart = false }) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -274,7 +243,7 @@ export default function HomePage({ openCart = false }) {
   }
 
   return (
-    <div id="home">
+    <div id="home" className="flex min-h-svh flex-col">
       <Helmet>
         <title>Manga Bookstore | Benko</title>
         <meta name="description" content="Explore Benko’s catalog of physical manga volumes. Your next chapter starts here." />
@@ -284,7 +253,7 @@ export default function HomePage({ openCart = false }) {
           if (user) cartDialog.current.showModal()
           else requestSignIn('/cart')
         }} />
-      <main id="main-content" tabIndex={-1} className="scroll-mt-[var(--store-header-height,0px)]">
+      <main id="main-content" tabIndex={-1} className="flex-1 scroll-mt-[var(--store-header-height,0px)]">
         <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} onShop={updateSearchInput} />
         <div className="mx-auto max-w-7xl space-y-12 px-4 pt-8 pb-14 sm:space-y-16 sm:px-8 sm:pt-12">
           <CatalogShelf id="catalog" title="Discover manga"
@@ -301,7 +270,7 @@ export default function HomePage({ openCart = false }) {
           <NewArrivals items={arrivals} loading={initial.loading} renderCard={renderCard} />
         </div>
       </main>
-      <StoreFooter />
+      <Footer />
       {user && <ShoppingCart dialogRef={cartDialog}
         onClose={openCart ? () => navigate('/', { replace: true, state: { browsing: { query, genre, page } } }) : undefined}
         items={items.map((item) => {
