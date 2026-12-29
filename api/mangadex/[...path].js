@@ -1,10 +1,14 @@
-import { mangaPageSize, mangaQuery } from '../../src/features/manga/services/mangaDex.js'
+import { mangaDetailPath, mangaPageSize, mangaQuery } from '../../src/features/manga/services/mangaDex.js'
 import { getCoverUrl } from '../../src/features/manga/services/mangaMetadata.js'
 
 const userAgent = 'Benko/1.0 (physical manga catalog preview)'
 
 function upstreamFor(pathname, searchParams) {
   if (pathname === 'manga') {
+    if (searchParams.has('id')) {
+      const detailPath = mangaDetailPath(searchParams.get('id'))
+      return detailPath ? `https://api.mangadex.org${detailPath}` : null
+    }
     const title = searchParams.get('title')?.trim() || ''
     const offset = Number(searchParams.get('offset')) || 0
     const page = Math.floor(offset / mangaPageSize) + 1

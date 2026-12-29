@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
+import Toaster from './components/ui/Sonner.jsx'
 import AuthForm from './features/auth/components/AuthForm.jsx'
 import ProtectedRoute from './features/auth/components/ProtectedRoute.jsx'
 import { AuthProvider } from './features/auth/context/AuthContext.jsx'
 import AccountPage from './features/auth/pages/AccountPage.jsx'
 import HomePage from './features/manga/pages/HomePage.jsx'
+import ProductDetailsPage from './features/manga/pages/ProductDetailsPage.jsx'
 import NotFoundPage from './features/manga/pages/NotFoundPage.jsx'
 import CheckoutPage from './features/manga/pages/CheckoutPage.jsx'
 
@@ -45,10 +47,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <Toaster id="storefront" />
         <LegacyHashRedirect />
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/products/:id" element={<ProductDetailsPage />} />
           <Route path="/sign-in" element={<AuthForm signingUp={false} />} />
           <Route path="/sign-up" element={<AuthForm signingUp />} />
           <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />

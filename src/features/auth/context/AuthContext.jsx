@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { DEMO_EMAIL } from '../demoCredentials.js'
 import { AuthContext } from './authContext.js'
 import useCart from '../../manga/hooks/useCart.js'
@@ -33,6 +34,18 @@ export function AuthProvider({ children }) {
     }
   }, [user])
 
+  function addToCart(product, quantity, title) {
+    if (!product?.stock || !Number.isSafeInteger(quantity) || quantity <= 0) return false
+
+    const inCart = items.find((item) => item.product.id === product.id)?.quantity ?? 0
+    const added = Math.min(quantity, product.stock - inCart)
+    if (added <= 0) return false
+
+    changeQuantity(product, added, title)
+    toast.success(added === 1 ? 'Added to your cart.' : `Added ${added} copies to your cart.`, { toasterId: 'storefront' })
+    return true
+  }
+
   const value = {
     user,
     items: user ? items : [],
@@ -40,18 +53,21 @@ export function AuthProvider({ children }) {
     changeQuantity: (product, difference, title) => {
       if (user) changeQuantity(product, difference, title)
     },
+    addToCart: (product, quantity, title) => Boolean(user) && addToCart(product, quantity, title),
     signIn: (email, intent) => {
       if (String(email).trim().toLowerCase() !== DEMO_EMAIL) return false
       setUser(user ?? { email: DEMO_EMAIL })
-      if (intent?.type === 'add-to-cart' && typeof intent.productId === 'string') {
-        const product = getCartProduct(intent.productId)
-        if (product?.stock) changeQuantity(product, 1, intent.title)
+      const added = intent?.type === 'add-to-cart' && typeof intent.productId === 'string'
+        && addToCart(getCartProduct(intent.productId), intent.quantity ?? 1, intent.title)
+      if (!added) {
+        toast.success('Signed in successfully.', { toasterId: 'storefront' })
       }
       return true
     },
     signOut: () => {
       clearCart()
       setUser(null)
+      toast.success('Signed out.', { toasterId: 'storefront' })
     },
   }
 

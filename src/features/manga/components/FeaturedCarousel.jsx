@@ -91,34 +91,34 @@ export default function FeaturedCarousel({ products, loading, onShop }) {
               </div>
             </div>
           )}
-          {slideCount > 1 && (
-            <div role="group" aria-label="Featured manga controls" className="absolute inset-x-0 bottom-0 flex items-center justify-center">
-              <p aria-live={playing ? 'off' : 'polite'} aria-atomic="true" className="sr-only">
-                Slide {active + 1} of {slideCount}: {product.title}
-              </p>
-              <button type="button" aria-label="Previous featured manga" onClick={() => move(-1)}
-                className="grid size-11 place-items-center rounded-sm text-muted hover:text-foreground focus-visible:outline-offset-[-3px]">
-                <StoreIcon name="previous" className="size-4" />
-              </button>
-              <div className="flex items-center">
-                {products.map((manga, index) => (
-                  <button key={manga.id} type="button" aria-label={`Slide ${index + 1}: ${manga.title}`}
-                    aria-current={index === active ? 'true' : undefined} onClick={() => setActive(index)}
-                    className="group grid h-11 w-9 place-items-center rounded-sm focus-visible:outline-offset-[-3px]">
-                    <span aria-hidden="true"
-                      className="size-1.5 rounded-full bg-muted/70 transition-[width,height,background-color] duration-200
-                        group-hover:bg-muted group-aria-[current=true]:h-1 group-aria-[current=true]:w-[26px]
-                        group-aria-[current=true]:bg-accent motion-reduce:transition-none" />
-                  </button>
-                ))}
-              </div>
-              <button type="button" aria-label="Next featured manga" onClick={() => move(1)}
-                className="grid size-11 place-items-center rounded-sm text-muted hover:text-foreground focus-visible:outline-offset-[-3px]">
-                <StoreIcon name="next" className="size-4" />
-              </button>
-            </div>
-          )}
         </div>
+        {slideCount > 1 && (
+          <div role="group" aria-label="Featured manga controls" className="absolute inset-x-0 bottom-0 mx-auto flex w-fit items-center justify-center">
+            <p aria-live={playing ? 'off' : 'polite'} aria-atomic="true" className="sr-only">
+              Slide {active + 1} of {slideCount}: {product.title}
+            </p>
+            <button type="button" aria-label="Previous featured manga" onClick={() => move(-1)}
+              className="grid size-11 place-items-center rounded-sm text-muted hover:text-foreground focus-visible:outline-offset-[-3px]">
+              <StoreIcon name="previous" className="size-4" />
+            </button>
+            <div className="flex items-center">
+              {products.map((manga, index) => (
+                <button key={manga.id} type="button" aria-label={`Slide ${index + 1}: ${manga.title}`}
+                  aria-current={index === active ? 'true' : undefined} onClick={() => setActive(index)}
+                  className="group grid h-11 w-9 place-items-center rounded-sm focus-visible:outline-offset-[-3px]">
+                  <span aria-hidden="true"
+                    className="size-1.5 rounded-full bg-muted/70 transition-[width,height,background-color] duration-200
+                      group-hover:bg-muted group-aria-[current=true]:h-1 group-aria-[current=true]:w-[26px]
+                      group-aria-[current=true]:bg-accent motion-reduce:transition-none" />
+                </button>
+              ))}
+            </div>
+            <button type="button" aria-label="Next featured manga" onClick={() => move(1)}
+              className="grid size-11 place-items-center rounded-sm text-muted hover:text-foreground focus-visible:outline-offset-[-3px]">
+              <StoreIcon name="next" className="size-4" />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   )

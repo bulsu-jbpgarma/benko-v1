@@ -1,12 +1,13 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
-import { mangaPageSize, mangaQuery } from './src/features/manga/services/mangaDex.js'
+import { mangaDetailPath, mangaPageSize, mangaQuery } from './src/features/manga/services/mangaDex.js'
 import { getCoverUrl } from './src/features/manga/services/mangaMetadata.js'
 
 const proxy = {
   '^/api/mangadex/manga(?:\\?|$)': mangaDexProxy('https://api.mangadex.org', (path) => {
     const params = new URLSearchParams(path.split('?')[1])
+    if (params.has('id')) return mangaDetailPath(params.get('id')) ?? '/manga/invalid'
     const page = Number(params.get('offset')) / mangaPageSize + 1
     return `/manga?${mangaQuery(params.get('title')?.trim(), page)}`
   }),

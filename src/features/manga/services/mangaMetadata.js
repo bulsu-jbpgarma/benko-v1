@@ -1,6 +1,10 @@
 const mangaIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const coverFilePattern = /^[\w-]+\.(?:jpe?g|png|webp|gif|avif)$/i
 
+export function isMangaId(id) {
+  return typeof id === 'string' && mangaIdPattern.test(id)
+}
+
 const list = (value) => Array.isArray(value) ? value : []
 const text = (value) => typeof value === 'string' ? value.trim() : ''
 

@@ -1,26 +1,30 @@
+import { Link } from 'react-router'
 import formatPrice from '../formatPrice.js'
 import ProductCover, { CoverBackdrop } from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
 
-export default function CatalogCard({ manga, product, quantity, onAdd, onDetails }) {
+export default function CatalogCard({ manga, product, quantity, onAdd, browsing, onDetails }) {
   const canAdd = product && quantity < product.stock
+  const details = `/products/${manga.id}`
+  const state = { browsing }
 
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-border bg-surface">
-      <div className="relative isolate grid place-items-center overflow-hidden border-b border-border bg-field px-3 py-6 sm:px-6">
+      <Link to={details} state={state} onClick={onDetails} tabIndex={-1} aria-label={`View ${manga.title}`}
+        className="relative isolate grid place-items-center overflow-hidden border-b border-border bg-field px-3 py-6 sm:px-6">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <CoverBackdrop manga={manga} />
           <div className="absolute inset-0 bg-background/65" />
         </div>
         <ProductCover manga={manga} className="w-full max-w-36" />
-      </div>
+      </Link>
       <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
         <div className="group relative min-h-11 space-y-1">
           <p className="truncate text-xs font-bold tracking-wider text-muted uppercase">{manga.genres[0] ?? 'Manga'}</p>
           <h3 className="min-h-[2lh] text-base leading-tight font-bold sm:text-lg">
-            <button type="button" className="text-left group-hover:text-link after:absolute after:inset-0" onClick={() => onDetails(manga)}>
+            <Link to={details} state={state} onClick={onDetails} className="block text-left group-hover:text-link after:absolute after:inset-0">
               <span className="line-clamp-2 wrap-anywhere">{manga.title}</span>
-            </button>
+            </Link>
           </h3>
           <p className="min-h-lh truncate text-sm text-muted">{manga.authors.join(', ')}</p>
         </div>

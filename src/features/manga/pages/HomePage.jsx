@@ -8,7 +8,6 @@ import CatalogCard from '../components/CatalogCard.jsx'
 import CatalogCardSkeleton from '../components/CatalogCardSkeleton.jsx'
 import FeaturedCarousel from '../components/FeaturedCarousel.jsx'
 import GenreFilter from '../components/GenreFilter.jsx'
-import MangaDetails from '../components/MangaDetails.jsx'
 import ShoppingCart from '../components/ShoppingCart.jsx'
 import StoreHeader from '../components/StoreHeader.jsx'
 import StoreIcon from '../components/StoreIcon.jsx'
@@ -209,11 +208,8 @@ export default function HomePage({ openCart = false }) {
   const [query, setQuery] = useState(browsing?.query ?? '')
   const [genre, setGenre] = useState(browsing?.genre ?? '')
   const [page, setPage] = useState(browsing?.page ?? 1)
-  const [announcement, setAnnouncement] = useState('')
-  const [selectedManga, setSelectedManga] = useState(null)
   const cartDialog = useRef(null)
-  const mangaDialog = useRef(null)
-  const { user, items, itemCount, changeQuantity } = useAuth()
+  const { user, items, itemCount, changeQuantity, addToCart } = useAuth()
   const searching = Boolean(query.trim())
   const initial = useMangaCatalog()
   const browse = useMangaCatalog('', !searching && page > 1, page)
@@ -270,19 +266,22 @@ export default function HomePage({ openCart = false }) {
   function renderCard(manga) {
     const product = getProduct(manga.id)
     const quantity = items.find((item) => item.product.id === product?.id)?.quantity ?? 0
-    return <CatalogCard manga={manga} product={product} quantity={quantity}
+    return <CatalogCard manga={manga} product={product} quantity={quantity} browsing={{ query, genre, page }}
       onAdd={(item, title) => {
         if (!user) {
           const { pathname, search, hash } = window.location
           requestSignIn(pathname + search + hash, { type: 'add-to-cart', productId: item.id, title })
           return
         }
-        changeQuantity(item, 1, title)
-        setAnnouncement(`${title}, volume ${item.volume}. ${quantity + 1} in your cart.`)
+        addToCart(item, 1, title)
       }}
-      onDetails={(entry) => {
-        setSelectedManga(entry)
-        mangaDialog.current.showModal()
+      onDetails={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        const history = window.history
+        history.replaceState({
+          ...history.state,
+          usr: { ...history.state?.usr, browsing: { query, genre, page } },
+        }, '')
       }} />
   }
 
@@ -315,8 +314,6 @@ export default function HomePage({ openCart = false }) {
         </div>
       </main>
       <StoreFooter />
-      <p role="status" className="sr-only">{announcement}</p>
-      <MangaDetails dialogRef={mangaDialog} manga={selectedManga} product={getProduct(selectedManga?.id)} />
       {user && <ShoppingCart dialogRef={cartDialog}
         onClose={openCart ? () => navigate('/', { replace: true, state: { browsing: { query, genre, page } } }) : undefined}
         items={items.map((item) => {
