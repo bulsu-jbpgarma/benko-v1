@@ -8,7 +8,9 @@ safe or suggestive titles per page from MangaDex and debounces title search by
 The New Arrivals shelf reuses titles from the first page.
 Vite proxies catalog requests and 256/512 px cover thumbnails for local
 development and `npm run preview`; a static build alone does not provide those
-proxy routes.
+proxy routes. On Vercel, `api/mangadex/[...path].js` provides the same proxy
+with a MangaDex-compatible `User-Agent`, and `vercel.json` routes app URLs to
+`index.html` for client-side navigation.
 
 `src/features/manga/products.js` holds the local demo inventory. Prices are
 stored in Philippine centavos. MangaDex titles without a matching local SKU
