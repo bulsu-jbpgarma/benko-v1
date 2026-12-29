@@ -1,0 +1,45 @@
+const mangaIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+const coverFilePattern = /^[\w-]+\.(?:jpe?g|png|webp|gif|avif)$/i
+
+const list = (value) => Array.isArray(value) ? value : []
+const text = (value) => typeof value === 'string' ? value.trim() : ''
+
+function localized(value) {
+  if (!value || typeof value !== 'object') return ''
+  return text(value.en) || Object.values(value).map(text).find(Boolean) || ''
+}
+
+export function toMangaMetadata(entry) {
+  if (entry?.type !== 'manga' || !mangaIdPattern.test(text(entry.id)) || !entry.attributes) return null
+
+  const attributes = entry.attributes
+  const englishTitle = list(attributes.altTitles).map((title) => text(title?.en)).find(Boolean)
+  const title = text(attributes.title?.en) || englishTitle || localized(attributes.title)
+  if (!title) return null
+
+  const relationships = list(entry.relationships)
+  const cover = relationships.find((item) => item?.type === 'cover_art')
+  const fileName = text(cover?.attributes?.fileName)
+  return {
+    id: entry.id,
+    title,
+    createdAt: Date.parse(attributes.createdAt) || 0,
+    description: localized(attributes.description),
+    authors: [...new Set(relationships.filter((item) => item?.type === 'author')
+      .map((item) => text(item.attributes?.name)).filter(Boolean))],
+    genres: [...new Set(list(attributes.tags).filter((tag) => tag?.attributes?.group === 'genre')
+      .map((tag) => localized(tag.attributes.name)).filter(Boolean))],
+    cover: coverFilePattern.test(fileName) ? {
+      id: text(cover.id),
+      fileName,
+      volume: text(cover.attributes.volume),
+      locale: text(cover.attributes.locale),
+    } : null,
+  }
+}
+
+export function getCoverUrl(manga, size = 256) {
+  const fileName = manga?.cover?.fileName
+  if (!mangaIdPattern.test(text(manga?.id)) || !coverFilePattern.test(text(fileName))) return null
+  return `https://uploads.mangadex.org/covers/${manga.id}/${fileName}.${size === 512 ? 512 : 256}.jpg`
+}
