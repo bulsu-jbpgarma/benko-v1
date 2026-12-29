@@ -7,7 +7,7 @@ export default function GenreFilter({ value, onChange, disabled }) {
         const genre = label === 'All' ? '' : label
         return (
           <button key={label} type="button" disabled={disabled} aria-pressed={!disabled && value === genre} onClick={() => onChange(genre)}
-            className="min-h-11 shrink-0 rounded-sm border border-border bg-field px-3 text-sm font-bold whitespace-nowrap text-muted
+            className="min-h-11 shrink-0 rounded-full border border-border bg-field px-3 text-sm font-bold whitespace-nowrap text-muted
               transition-colors duration-150 enabled:hover:border-field-border enabled:hover:text-foreground
               aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-foreground aria-pressed:enabled:hover:bg-action-hover
               disabled:cursor-not-allowed disabled:opacity-50

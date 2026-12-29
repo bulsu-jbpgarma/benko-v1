@@ -27,7 +27,7 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
         <div className="group relative min-h-11 space-y-1">
           <p className="truncate text-xs font-bold tracking-wider text-muted uppercase">{manga.genres[0] ?? 'Manga'}</p>
           <h3 className="min-h-[2lh] text-base leading-tight font-bold sm:text-lg">
-            <Link to={details} state={state} onClick={onDetails} className="block text-left group-hover:text-link after:absolute after:inset-0">
+            <Link to={details} state={state} onClick={onDetails} className="block text-left text-foreground after:absolute after:inset-0">
               <span className="line-clamp-2 wrap-anywhere">{manga.title}</span>
             </Link>
           </h3>
@@ -41,7 +41,7 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
                 {manga.cover && <p className="text-xs">Series cover · edition unverified</p>}
               </div>
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <p className="text-[28px] leading-none font-bold tabular-nums">{formatPrice(product.price)}</p>
+                <p className="text-[28px] leading-none font-bold text-accent tabular-nums">{formatPrice(product.price)}</p>
                 {product.demo && <p className="text-xs text-muted">Sample price</p>}
               </div>
               <div className="relative z-10 flex min-w-0 gap-2">
@@ -52,8 +52,8 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
                 </button>
                 <button type="button" disabled={!canAdd} onClick={(event) => { event.stopPropagation(); onAdd(product, manga.title) }}
                   aria-label={canAdd ? `Add to cart: ${manga.title}, volume ${product.volume}` : `No more stock for ${manga.title}`}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-field-border px-2 transition-colors hover:border-link hover:bg-field disabled:cursor-default disabled:opacity-60">
-                  <StoreIcon name="bag" className="size-4" />
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm bg-transparent px-2 transition-colors hover:bg-foreground/5 hover:text-accent disabled:cursor-default disabled:opacity-60">
+                  <StoreIcon name="bag" className="size-6" />
                 </button>
               </div>
             </>
