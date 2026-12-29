@@ -173,10 +173,10 @@ function StoreFooter() {
     <footer className="border-t border-border bg-surface">
       <div className="mx-auto grid max-w-7xl gap-7 px-4 py-9 sm:grid-cols-[1fr_auto_auto] sm:gap-12 sm:px-8">
         <section aria-labelledby="about">
-          <h2 id="about" tabIndex={-1} className="w-fit scroll-mt-[var(--store-header-height,0px)] font-display text-3xl leading-none font-extrabold uppercase">
-            About Manga<span className="text-accent">quilla</span>
+          <h2 id="about" tabIndex={-1} className="w-fit scroll-mt-[var(--store-header-height,0px)] font-display text-3xl leading-none font-extrabold uppercase tracking-[.02em]">
+            About BENKO<span className="text-accent">.</span>
           </h2>
-          <p className="mt-2 max-w-[39ch] text-muted">A manga bookstore for collectors and first-time fans. Discover series and browse physical editions for your shelf.</p>
+          <p className="mt-2 max-w-[39ch] text-muted">A manga bookstore for collectors and first-time fans. Discover series and browse physical editions for your shelf. Your next chapter starts here.</p>
         </section>
         <nav aria-label="Shop links">
           <p className="text-xs font-bold tracking-widest text-link uppercase">Shop</p>
@@ -193,7 +193,7 @@ function StoreFooter() {
         </div>
       </div>
       <div className="border-t border-border">
-        <p className="mx-auto max-w-7xl px-4 py-4 text-sm text-muted sm:px-8">© {new Date().getFullYear()} Mangaquilla</p>
+        <p className="mx-auto max-w-7xl px-4 py-4 text-sm text-muted sm:px-8">© {new Date().getFullYear()} Benko</p>
       </div>
     </footer>
   )

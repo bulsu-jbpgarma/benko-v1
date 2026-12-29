@@ -59,7 +59,7 @@ export default function FeaturedCarousel({ products, loading, onShop, titleRef }
             <span aria-hidden="true" className="h-0.5 w-7 bg-accent" /> Featured manga
           </p>
           <h1 ref={titleRef} tabIndex={-1} className="mt-5 font-display text-[clamp(2.375rem,5.5vw,4.8rem)] leading-[.9] font-extrabold uppercase sm:mt-6">
-            Manga?<br /><span className="text-accent">We got you.</span>
+            Your next<br /><span className="text-accent">chapter.</span>
           </h1>
           <div className="mt-4 w-full space-y-1.5 sm:mt-5 sm:space-y-2">
             {loading ? (
@@ -71,7 +71,7 @@ export default function FeaturedCarousel({ products, loading, onShop, titleRef }
               <>
                 {product && <p className="text-xl leading-tight font-bold break-words sm:text-2xl">{product.title}</p>}
                 <p className="max-w-[38ch] break-words text-sm text-muted">
-                  {product?.authors.length ? `By ${product.authors.join(', ')}` : 'Discover manga for your bookshelf.'}
+                  {product?.authors.length ? `By ${product.authors.join(', ')}` : 'Physical manga volumes for your shelf.'}
                 </p>
               </>
             )}

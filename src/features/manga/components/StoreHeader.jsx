@@ -69,8 +69,8 @@ export default function StoreHeader({ query, onQueryChange, onSearch, itemCount,
       </a>
       <div className="border-t-2 border-accent bg-surface">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-8 lg:py-4">
-          <a href="#home" className="col-span-2 w-fit font-display text-[clamp(1.65rem,4vw,2.25rem)] leading-none font-extrabold uppercase lg:col-span-1">
-            Manga<span className="text-accent">quilla</span>
+          <a href="#home" aria-label="Benko home" className="col-span-2 w-fit font-display text-[clamp(1.65rem,4vw,2.25rem)] leading-none font-extrabold uppercase tracking-[.02em] lg:col-span-1">
+            BENKO<span className="text-accent">.</span>
           </a>
           <form role="search" aria-label="Product search" onSubmit={(event) => {
             onSearch(event)

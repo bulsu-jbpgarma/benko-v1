@@ -1,6 +1,6 @@
-# React + Vite
+﻿# React + Vite
 
-## Mangaquilla catalog preview
+## Benko catalog preview
 
 Run `npm install` then `npm run dev`. The storefront requests up to ten
 safe or suggestive titles per page from MangaDex and debounces title search by

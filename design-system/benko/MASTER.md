@@ -1,8 +1,9 @@
-# Mangaquilla storefront
+﻿# Benko storefront
 
-Mangaquilla sells physical manga volumes. The existing reference establishes
-black and red, an uppercase condensed wordmark, and a strong headline-to-copy
-contrast. The home page uses those cues in a print-bookstore layout.
+Benko sells physical manga volumes. The brand is bold, minimalist, modern, and
+editorial, with the tagline "YOUR NEXT CHAPTER." The visual wordmark is `BENKO.`
+in uppercase using the condensed display font: off-white for the wordmark and
+brand red for the period, with the period attached directly to the name.
 
 ## Design system
 
@@ -13,6 +14,7 @@ contrast. The home page uses those cues in a print-bookstore layout.
 | Ink / panel | `#100e0e` / `#191515` |
 | Paper / muted | `#fff7f5` / `#beb1af` |
 | Brand red / action red | `#ff4935` for emphasis / `#cc2619` for filled controls |
+| Wordmark | `BENKO.` uppercase, off-white text, red period, no icon or decoration |
 | Layout | Store header and search → featured promotion → genre filters and MangaDex catalog → local new arrivals → store footer |
 | Surfaces | Solid fills, thin rules, small corner radii, and portrait artwork with a consistent aspect ratio |
 | Interaction | Featured carousel rotates every six seconds, pauses on hover or keyboard focus, and respects reduced motion. Use visible keyboard focus, labeled controls, search results feedback, and a native modal cart. |

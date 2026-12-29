@@ -24,7 +24,7 @@ function mangaDexProxy(target, rewrite) {
     configure(server) {
       server.on('proxyReq', (request) => {
         for (const header of ['cookie', 'authorization', 'origin', 'referer', 'via']) request.removeHeader(header)
-        request.setHeader('User-Agent', 'Mangaquilla/1.0 (local development preview)')
+        request.setHeader('User-Agent', 'Benko/1.0 (local development preview)')
       })
     },
   }

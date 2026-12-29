@@ -26,7 +26,7 @@ export default function App() {
 
   useEffect(() => {
     const titles = { home: 'Manga Bookstore', 'sign-in': 'Sign in', 'sign-up': 'Create an account' }
-    document.title = `${titles[page]} | Mangaquilla`
+    document.title = `${titles[page]} | Benko`
     if (previousPage.current !== page) {
       titleRef.current?.focus()
       previousPage.current = page

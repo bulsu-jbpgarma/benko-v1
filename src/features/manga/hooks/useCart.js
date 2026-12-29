@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getCartProduct } from '../products.js'
 
-const storageKey = 'mangaquilla-cart'
+const storageKey = 'benko-cart'
 
 function loadCart() {
   try {
