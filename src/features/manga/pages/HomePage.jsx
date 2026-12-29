@@ -203,7 +203,6 @@ function StoreFooter() {
 }
 
 export default function HomePage({ openCart = false }) {
-  const titleRef = useRef(null)
   const location = useLocation()
   const navigate = useNavigate()
   const browsing = location.state?.browsing
@@ -229,10 +228,6 @@ export default function HomePage({ openCart = false }) {
     return storeArrival || second.createdAt - first.createdAt
   }).slice(0, arrivalsCount)
   const knownManga = new Map([...initial.items, ...catalog.items].map((manga) => [manga.id, manga]))
-
-  useEffect(() => {
-    if (!window.location.hash) titleRef.current?.focus({ preventScroll: true })
-  }, [])
 
   useEffect(() => {
     if (openCart) cartDialog.current?.showModal()
@@ -303,7 +298,7 @@ export default function HomePage({ openCart = false }) {
           else requestSignIn('/cart')
         }} />
       <main id="main-content" tabIndex={-1} className="scroll-mt-[var(--store-header-height,0px)]">
-        <FeaturedCarousel products={initial.items.slice(0, 3)} loading={initial.loading} onShop={updateSearchInput} titleRef={titleRef} />
+        <FeaturedCarousel products={initial.items.slice(0, 3)} loading={initial.loading} onShop={updateSearchInput} />
         <div className="mx-auto max-w-7xl space-y-12 px-4 pt-8 pb-14 sm:space-y-16 sm:px-8 sm:pt-12">
           <CatalogShelf id="catalog" title="Discover manga"
             items={matching} loading={catalog.loading} error={catalog.error} retry={catalog.retry}

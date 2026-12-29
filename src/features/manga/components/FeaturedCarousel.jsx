@@ -4,16 +4,15 @@ import ProductCover, { CoverBackdrop } from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
 
 const motionPreference = '(prefers-reduced-motion: reduce)'
-const rotationDelay = 6000
+const rotationDelay = 4000
 
-export default function FeaturedCarousel({ products, loading, onShop, titleRef }) {
+export default function FeaturedCarousel({ products, loading, onShop }) {
   const [active, setActive] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(motionPreference).matches)
-  const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const slideCount = products.length
   const product = products[active]
-  const playing = !reducedMotion && !hovered && !focused && slideCount > 1
+  const playing = !reducedMotion && !focused && slideCount > 1
 
   useEffect(() => {
     const preference = window.matchMedia(motionPreference)
@@ -39,12 +38,8 @@ export default function FeaturedCarousel({ products, loading, onShop, titleRef }
       aria-label="Featured manga"
       aria-roledescription="carousel"
       className="relative isolate overflow-hidden border-b border-border bg-surface"
-      onPointerEnter={(event) => {
-        if (event.pointerType !== 'touch') setHovered(true)
-      }}
-      onPointerLeave={() => setHovered(false)}
       onFocusCapture={(event) => {
-        setFocused(event.target.matches(':focus-visible'))
+        setFocused(event.target.matches('a:focus-visible, button:focus-visible'))
       }}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
@@ -58,7 +53,7 @@ export default function FeaturedCarousel({ products, loading, onShop, titleRef }
           <p className="flex items-center gap-3 text-xs font-bold tracking-[.19em] text-link uppercase">
             <span aria-hidden="true" className="h-0.5 w-7 bg-accent" /> Featured manga
           </p>
-          <h1 ref={titleRef} tabIndex={-1} className="mt-5 font-display text-[clamp(2.375rem,5.5vw,4.8rem)] leading-[.9] font-extrabold uppercase sm:mt-6">
+          <h1 tabIndex={-1} className="mt-5 font-display text-[clamp(2.375rem,5.5vw,4.8rem)] leading-[.9] font-extrabold uppercase sm:mt-6">
             Your next<br /><span className="text-accent">chapter.</span>
           </h1>
           <div className="mt-4 w-full space-y-1.5 sm:mt-5 sm:space-y-2">
