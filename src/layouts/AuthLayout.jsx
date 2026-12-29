@@ -6,7 +6,8 @@ export default function AuthLayout({ children }) {
         min-[760px]:grid-cols-[minmax(0,31rem)_minmax(20rem,25rem)] min-[760px]:gap-[clamp(2rem,8vw,8rem)]"
     >
       <header className="max-w-[34rem] self-center">
-        <a href="#home" aria-label="Benko home" className="mb-[clamp(1rem,4vw,3.25rem)] inline-block font-display text-[1.65rem] leading-none font-extrabold uppercase tracking-[.02em]">
+        <a href="#home" aria-label="Benko home" onClick={() => window.scrollTo(0, 0)}
+          className="mb-[clamp(1rem,4vw,3.25rem)] inline-block font-display text-[clamp(2rem,4vw,2.5rem)] leading-none font-extrabold uppercase tracking-[.02em]">
           BENKO<span className="text-accent">.</span>
         </a>
         <h1 className="font-display text-[clamp(2.75rem,7vw,6.5rem)] leading-none font-extrabold uppercase">
