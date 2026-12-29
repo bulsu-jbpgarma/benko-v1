@@ -1,3 +1,6 @@
+import { useEffect, useRef, useState } from 'react'
+import { Avatar, AvatarFallback } from '../../../components/ui/Avatar.jsx'
+import { InputGroup, InputGroupInput } from '../../../components/ui/InputGroup.jsx'
 import StoreIcon from './StoreIcon.jsx'
 
 const links = [
@@ -7,29 +10,91 @@ const links = [
   ['#about', 'About Us'],
 ]
 
+function currentSection() {
+  return links.find(([href]) => href === window.location.hash)?.[0] ?? '#home'
+}
+
 export default function StoreHeader({ query, onQueryChange, onSearch, itemCount, onOpenCart }) {
+  const [section, setSection] = useState(currentSection)
+  const headerRef = useRef(null)
+
+  useEffect(() => {
+    const header = headerRef.current
+    const storefront = header.parentElement
+
+    function updateHeaderHeight() {
+      storefront.style.setProperty('--store-header-height', `${header.offsetHeight}px`)
+    }
+
+    updateHeaderHeight()
+    const observer = new ResizeObserver(updateHeaderHeight)
+    observer.observe(header)
+    return () => {
+      observer.disconnect()
+      storefront.style.removeProperty('--store-header-height')
+    }
+  }, [])
+
+  useEffect(() => {
+    function updateSection() {
+      setSection(currentSection())
+    }
+
+    window.addEventListener('hashchange', updateSection)
+    return () => window.removeEventListener('hashchange', updateSection)
+  }, [])
+
+  function navigateSection(event, href) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    const target = document.getElementById(href.slice(1))
+    if (!target) return
+
+    event.preventDefault()
+    if (window.location.hash !== href) window.history.pushState(null, '', href)
+    setSection(href)
+
+    const focusTarget = href === '#home' ? target.querySelector('main h1') : target
+    focusTarget?.focus({ preventScroll: true })
+    target.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'start',
+    })
+  }
+
   return (
-    <header className="border-b border-border">
+    <header ref={headerRef} className="sticky top-0 z-30 border-b border-border bg-background">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-background focus:p-3">
         Skip to content
       </a>
       <div className="border-t-2 border-accent bg-surface">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-8 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-8 lg:py-4">
           <a href="#home" className="col-span-2 w-fit font-display text-[clamp(1.65rem,4vw,2.25rem)] leading-none font-extrabold uppercase lg:col-span-1">
             Manga<span className="text-accent">quilla</span>
           </a>
-          <form role="search" aria-label="Product search" onSubmit={onSearch}
-            className="flex min-w-0 rounded-sm border border-field-border bg-background">
-            <label className="sr-only" htmlFor="product-search">Search manga titles</label>
-            <input id="product-search" type="search" value={query} onChange={(event) => onQueryChange(event.target.value)}
-              placeholder="Search manga…" className="min-h-11 min-w-0 flex-1 rounded-sm px-3 placeholder:text-muted" />
-            <button type="submit" aria-label="Search products" className="grid min-w-11 place-items-center border-l border-border hover:bg-field">
-              <StoreIcon name="search" />
-            </button>
+          <form role="search" aria-label="Product search" onSubmit={(event) => {
+            onSearch(event)
+            setSection(currentSection())
+          }}
+            className="w-full max-w-2xl min-w-0 justify-self-center">
+            <InputGroup>
+              <label data-slot="input-group-addon" htmlFor="product-search"
+                className="grid shrink-0 cursor-text place-items-center ps-2.5 pe-2 text-muted sm:px-3">
+                <span className="sr-only">Search manga titles</span>
+                <StoreIcon name="search" className="size-4" />
+              </label>
+              <InputGroupInput id="product-search" type="search" maxLength={200} value={query}
+                onChange={(event) => onQueryChange(event.target.value)} placeholder="Search manga…" />
+              <button type="submit" aria-label="Search products" className="my-0.5 me-0.5 inline-flex min-w-8 items-center justify-center gap-1.5 rounded-sm border-s border-border px-1.5
+                text-sm font-bold text-muted hover:bg-field hover:text-foreground focus-visible:outline-offset-[-2px] sm:px-3">
+                <span className="hidden md:inline">Search</span><StoreIcon name="arrow" className="size-4" />
+              </button>
+            </InputGroup>
           </form>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <a href="#sign-in" aria-label="Account" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm font-bold hover:text-link">
-              <StoreIcon name="account" /><span className="hidden sm:inline">Account</span>
+          <div className="flex items-center gap-1 sm:gap-3">
+            <a href="#sign-in" aria-label="Account" className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md text-sm font-bold hover:text-link">
+              <Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar>
+              <span className="hidden sm:inline">Account</span>
             </a>
             <button type="button" aria-haspopup="dialog" aria-label={`Shopping cart: ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
               onClick={onOpenCart} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm font-bold hover:text-link">
@@ -41,8 +106,9 @@ export default function StoreHeader({ query, onQueryChange, onSearch, itemCount,
       </div>
       <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl flex-wrap gap-x-4 px-4 text-sm font-bold sm:gap-x-8 sm:px-8">
         {links.map(([href, name]) => (
-          <a key={href} href={href} aria-current={href === '#home' ? 'page' : undefined}
-            className="inline-flex min-h-11 items-center border-b-2 border-transparent text-muted hover:text-foreground aria-[current=page]:border-accent aria-[current=page]:text-foreground">
+          <a key={href} href={href} aria-current={href === section ? 'location' : undefined} onClick={(event) => navigateSection(event, href)}
+            className="inline-flex min-h-11 items-center border-b-2 border-transparent text-muted transition-colors duration-200 hover:text-foreground
+              aria-[current=location]:border-accent aria-[current=location]:text-foreground motion-reduce:transition-none">
             {name}
           </a>
         ))}

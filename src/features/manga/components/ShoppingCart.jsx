@@ -26,22 +26,22 @@ export default function ShoppingCart({ dialogRef, items, onQuantityChange }) {
       ) : (
         <>
           <ul className="divide-y divide-border px-5">
-            {items.map(({ product, quantity }) => (
+            {items.map(({ product, quantity, manga, title: name }) => (
               <li key={product.id} className="flex items-start gap-4 py-5">
-                <ProductCover product={product} className="w-14 shrink-0 text-[.55rem]" />
+                <ProductCover manga={manga} className="w-14 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold">{product.title}</p>
+                  <p className="font-bold break-words">{name}</p>
                   <p className="text-sm text-muted">Vol. {product.volume} · {formatPrice(product.price)}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <button type="button" className={quantityButton} disabled={quantity === 1}
-                      aria-label={`Decrease quantity of ${product.title}, volume ${product.volume}`}
+                      aria-label={`Decrease quantity of ${name}, volume ${product.volume}`}
                       onClick={() => onQuantityChange(product, -1)}><StoreIcon name="minus" /></button>
                     <span className="min-w-5 text-center tabular-nums"><span className="sr-only">Quantity: </span>{quantity}</span>
-                    <button type="button" className={quantityButton} disabled={quantity === 99}
-                      aria-label={`Increase quantity of ${product.title}, volume ${product.volume}`}
+                    <button type="button" className={quantityButton} disabled={quantity >= product.stock}
+                      aria-label={`Increase quantity of ${name}, volume ${product.volume}`}
                       onClick={() => onQuantityChange(product, 1)}><StoreIcon name="plus" /></button>
                     <button type="button" className="min-h-11 px-1 text-sm text-link underline"
-                      aria-label={`Remove ${product.title}, volume ${product.volume}`}
+                      aria-label={`Remove ${name}, volume ${product.volume}`}
                       onClick={() => {
                         dialogRef.current.querySelector('button').focus()
                         onQuantityChange(product, -quantity)

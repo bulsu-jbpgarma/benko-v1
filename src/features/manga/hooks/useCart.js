@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
-import sampleManga from '../sampleManga.js'
+import { getCartProduct } from '../products.js'
 
 const storageKey = 'mangaquilla-cart'
 
 function loadCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey)) ?? {}
-    return Object.fromEntries(sampleManga.flatMap(({ id }) => {
-      const quantity = saved[id]
-      return Number.isInteger(quantity) && quantity > 0 ? [[id, Math.min(quantity, 99)]] : []
+    return Object.fromEntries(Object.entries(saved).flatMap(([id, entry]) => {
+      const product = getCartProduct(id)
+      const quantity = typeof entry === 'number' ? entry : entry?.quantity
+      if (!product?.stock || !Number.isInteger(quantity) || quantity <= 0) return []
+      const title = typeof entry?.title === 'string' ? entry.title : ''
+      return [[product.id, { quantity: Math.min(quantity, product.stock), title }]]
     }))
   } catch {
     return {}
@@ -16,30 +19,28 @@ function loadCart() {
 }
 
 export default function useCart() {
-  const [quantities, setQuantities] = useState(loadCart)
+  const [cart, setCart] = useState(loadCart)
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(quantities))
+      localStorage.setItem(storageKey, JSON.stringify(cart))
     } catch {
       // The cart still works in memory when storage is unavailable.
     }
-  }, [quantities])
+  }, [cart])
 
-  function changeQuantity(product, difference) {
-    setQuantities((current) => {
-      const quantity = Math.max(0, Math.min((current[product.id] ?? 0) + difference, 99))
+  function changeQuantity(product, difference, title) {
+    setCart((current) => {
+      const entry = current[product.id]
+      const quantity = Math.max(0, Math.min((entry?.quantity ?? 0) + difference, product.stock))
       const next = { ...current }
-      if (quantity) next[product.id] = quantity
+      if (quantity) next[product.id] = { quantity, title: title ?? entry?.title ?? '' }
       else delete next[product.id]
       return next
     })
   }
 
-  const items = sampleManga.filter(({ id }) => quantities[id]).map((product) => ({
-    product,
-    quantity: quantities[product.id],
-  }))
+  const items = Object.entries(cart).map(([id, entry]) => ({ product: getCartProduct(id), ...entry }))
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
 
   return { items, itemCount, changeQuantity }
