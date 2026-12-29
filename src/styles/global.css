@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap');
+@import 'tailwindcss' source(none);
+@source '../';
+
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --color-background: #100e0e;
+  --color-surface: #191515;
+  --color-field: #222020;
+  --color-border: #413636;
+  --color-field-border: #726565;
+  --color-foreground: #fff7f5;
+  --color-muted: #beb1af;
+  --color-accent: #ff4935;
+  --color-link: #ff796a;
+  --color-action: #cc2619;
+  --color-action-hover: #ab1e14;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    @apply bg-background text-foreground;
+  }
+
+  button, a, input[type='checkbox'] { cursor: pointer; }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-3 outline-link;
+  }
+}
