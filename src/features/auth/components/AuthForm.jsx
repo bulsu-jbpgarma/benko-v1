@@ -5,9 +5,18 @@ import AuthLayout from '../../../layouts/AuthLayout.jsx'
 import { DEMO_EMAIL, DEMO_PASSWORD } from '../demoCredentials.js'
 import { useAuth } from '../context/useAuth.js'
 
-const labelClass = 'text-[.8rem] font-semibold tracking-[.04em] uppercase'
-const inputClass = 'min-h-12 w-full rounded-sm border border-field-border bg-field px-3 py-2.5 placeholder:text-muted user-invalid:border-link'
-const buttonClass = 'min-h-11 w-full rounded-sm border px-3 py-2.5 font-bold'
+const labelClass = 'text-sm font-semibold leading-none'
+const inputClass = 'min-h-11 w-full rounded-md border border-field-border bg-field px-3 py-2.5 text-sm outline-none transition-colors placeholder:text-muted focus:border-link focus:ring-2 focus:ring-link/30 aria-[invalid=true]:border-accent'
+const buttonClass = 'inline-flex min-h-11 w-full items-center justify-center rounded-md border px-3 py-2.5 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-link/40'
+
+function PasswordIcon({ hidden }) {
+  return (
+    <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      {hidden ? <><path d="m3 3 18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 4.2A10.8 10.8 0 0 1 12 4c5 0 8.4 4 9.5 6a17 17 0 0 1-3.1 3.7M6.2 6.2C4.5 7.4 3.3 9 2.5 10c1.1 2 4.5 6 9.5 6 1 0 1.9-.2 2.7-.5" /></>
+        : <><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" /><circle cx="12" cy="12" r="2.5" /></>}
+    </svg>
+  )
+}
 
 function GoogleMark() {
   return (
@@ -22,6 +31,7 @@ function GoogleMark() {
 
 export default function AuthForm({ signingUp }) {
   const [message, setMessage] = useState('')
+  const [errors, setErrors] = useState({ email: '', password: '' })
   const [passwordVisible, setPasswordVisible] = useState(false)
   const titleRef = useRef(null)
   const { signIn } = useAuth()
@@ -39,9 +49,14 @@ export default function AuthForm({ signingUp }) {
     const data = new FormData(event.currentTarget)
     const email = String(data.get('email') || '').trim()
     const password = String(data.get('password') || '')
+    const nextErrors = {
+      email: email.toLowerCase() !== DEMO_EMAIL ? 'Enter the valid Benko demo email.' : '',
+      password: password !== DEMO_PASSWORD ? 'Incorrect password.' : '',
+    }
 
-    if (email.toLowerCase() !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
-      setMessage('Incorrect email or password.')
+    setErrors(nextErrors)
+    setMessage('')
+    if (nextErrors.email || nextErrors.password) {
       return
     }
 
@@ -83,7 +98,8 @@ export default function AuthForm({ signingUp }) {
         <div className="grid gap-1.5">
           <label className={labelClass} htmlFor="email">Email address</label>
           <input className={inputClass} id="email" name="email" type="email" autoComplete="username"
-            placeholder="you@example.com" required />
+            placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} required />
+          {errors.email && <p id="email-error" className="text-sm text-link" role="alert">{errors.email}</p>}
         </div>
 
         <div className="grid gap-1.5">
@@ -98,21 +114,23 @@ export default function AuthForm({ signingUp }) {
               autoCapitalize="none"
               spellCheck={false}
               placeholder={signingUp ? undefined : 'Enter your password'}
-              aria-describedby={signingUp ? 'password-hint' : undefined}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={[signingUp ? 'password-hint' : '', errors.password ? 'password-error' : ''].filter(Boolean).join(' ') || undefined}
               minLength={signingUp ? 8 : undefined}
               required
             />
             <button
               type="button"
-              className="col-start-2 row-start-1 z-10 me-1 min-h-11 min-w-[3.625rem] rounded-sm text-sm text-muted hover:text-foreground"
+              className="col-start-2 row-start-1 z-10 me-1 grid min-h-11 min-w-11 place-items-center rounded-md text-muted hover:bg-background/40 hover:text-foreground"
               aria-label={`${passwordVisible ? 'Hide' : 'Show'} password`}
               aria-controls="password"
               onClick={() => setPasswordVisible(!passwordVisible)}
             >
-              {passwordVisible ? 'Hide' : 'Show'}
+              <PasswordIcon hidden={!passwordVisible} />
             </button>
           </div>
           {signingUp && <p id="password-hint" className="text-[.8125rem] text-muted">Use at least 8 characters.</p>}
+          {errors.password && <p id="password-error" className="text-sm text-link" role="alert">{errors.password}</p>}
         </div>
 
         {!signingUp && (
@@ -127,12 +145,10 @@ export default function AuthForm({ signingUp }) {
         </button>
       </form>
 
-      <div className="my-3 flex items-center gap-3 text-[.8rem] text-muted uppercase before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
-        or
-      </div>
+      <div role="separator" className="my-4 flex items-center gap-3 text-xs font-semibold tracking-wider text-muted uppercase before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">or</div>
 
       <button
-        className={`${buttonClass} flex items-center justify-center gap-2.5 border-field-border bg-field hover:bg-border`}
+        className={`${buttonClass} gap-2.5 border-field-border bg-transparent hover:bg-field`}
         type="button"
         onClick={() => setMessage('Google sign-in isn’t connected yet.')}
       >
