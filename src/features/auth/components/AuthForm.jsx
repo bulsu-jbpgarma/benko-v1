@@ -39,7 +39,7 @@ export default function AuthForm({ signingUp }) {
     const password = String(data.get('password') || '')
 
     if (email.toLowerCase() !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
-      setMessage('Incorrect email or password. Use the demo credentials below.')
+      setMessage('Incorrect email or password.')
       return
     }
 
@@ -72,7 +72,7 @@ export default function AuthForm({ signingUp }) {
         <div className="grid gap-1.5">
           <label className={labelClass} htmlFor="email">Email address</label>
           <input className={inputClass} id="email" name="email" type="email" autoComplete="username"
-            placeholder={signingUp ? 'you@example.com' : DEMO_EMAIL} required />
+            placeholder="you@example.com" required />
         </div>
 
         <div className="grid gap-1.5">
@@ -86,7 +86,7 @@ export default function AuthForm({ signingUp }) {
               autoComplete={signingUp ? 'new-password' : 'current-password'}
               autoCapitalize="none"
               spellCheck={false}
-              placeholder={signingUp ? undefined : DEMO_PASSWORD}
+              placeholder={signingUp ? undefined : 'Enter your password'}
               aria-describedby={signingUp ? 'password-hint' : undefined}
               minLength={signingUp ? 8 : undefined}
               required
