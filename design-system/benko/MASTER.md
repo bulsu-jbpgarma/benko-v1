@@ -250,12 +250,20 @@ READY state was not independently confirmed. A read-only
 request to `https://benko-v2.vercel.app/api/orders` returned
 `{"available":true,"shippingFee":0}` during this phase. This verifies the
 existing deployed configuration response, **not** the new source, authenticated
-order placement, permissions, or account workflows. Vercel dashboard access
-redirected to sign-in, local project linkage is missing, and the new app has
-not been verified as deployed. Lint/build and ten Node tests passed in the
+order placement, permissions, or account workflows. Commit `607802b` was
+pushed to `main`; GitHub reported a successful Vercel deployment for that
+commit in the existing `benko-v2` project. The live storefront, public cart,
+signup page and product details loaded, and guest access to protected routes
+redirected to sign-in. Public genre filtering, cursor page 2 and title-prefix
+search returned results without observed browser console errors. The Vercel
+dashboard still requires sign-in, so secret variable values and Firebase Auth
+provider/domain settings were not inspected. Lint/build and ten Node tests
+passed in the
 implementation phase; Firestore emulator tests were skipped by request. No
 customer/admin end-to-end run was performed without designated test accounts
-and products. Legacy `placed` orders can be managed but lack new
+and products. Unauthenticated order creation returned HTTP 401 and
+unauthenticated admin status change returned HTTP 403. Legacy `placed`
+orders can be managed but lack new
 shippingAddress/name-search fields; use their original contact snapshot.
 
 ## Deployment configuration
@@ -271,11 +279,10 @@ count aggregation supplies pagination totals. Distant page jumps fetch
 intervening bounded pages rather than requesting an entire collection.
 Search remains a title prefix. This is a demonstration, never real commerce.
 
-The intended deployment is the existing Vercel project serving
-`https://benko-v2.vercel.app`. The domain currently responds from Vercel, but
-the repository has no local `.vercel` project-link metadata; verify the
-project name and connected Git repository in the Vercel dashboard before
-deploying or pushing `main`.
+The existing Vercel project serves `https://benko-v2.vercel.app`. Its GitHub
+deployment status links commit `607802b` to project `benko-v2`; local `.vercel`
+project-link metadata is still absent. Confirm environment-variable presence
+and Firebase Auth settings in the dashboard with an authorized account.
 
 Configure these variables in the Vercel project dashboard under **Settings →
 Environment Variables**, for the **Production** environment (and Preview if

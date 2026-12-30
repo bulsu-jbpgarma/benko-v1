@@ -43,5 +43,9 @@ Firestore rules to `benko-4e0f0`; the CLI reported compilation and release.
 Remote index definitions match the manifest, but READY state was not confirmed.
 The ten local unit tests, lint and build passed in the implementation phase;
 emulator tests were skipped by request. The existing production `/api/orders`
-reports zero shipping. No authenticated production end-to-end flow or current
-Vercel deployment has been verified.
+reports zero shipping. GitHub reports successful Vercel deployment of commit
+`607802b` to `benko-v2`. Public browse/filter/search/page-2/detail/cart/signup
+and guest route redirects loaded without observed browser errors; unauthenticated
+order/admin mutation requests returned 401/403. Authenticated production
+end-to-end flows, environment variable values and Auth dashboard settings
+remain unverified.

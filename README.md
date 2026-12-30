@@ -14,8 +14,11 @@ The storefront uses active Firestore products, not MangaDex listings. Customers 
 `benko-4e0f0`; remote index definitions were checked but READY state was not
 confirmed. Lint, build and ten unit tests passed in the implementation phase.
 Emulator tests were skipped by request. The existing production configuration
-endpoint returned zero-centavo shipping, but authenticated customer/admin
-flows and deployment of this revision still need verification.
+endpoint returned zero-centavo shipping. GitHub reports a successful Vercel
+deployment of commit `607802b` to `benko-v2`; public storefront, cart, signup,
+details, filtering, pagination and title search were smoke-tested. Guest
+order/admin mutation APIs returned 401/403. Authenticated customer/admin
+flows, variable values and Firebase Auth dashboard settings remain unverified.
 
 ## Deployment
 

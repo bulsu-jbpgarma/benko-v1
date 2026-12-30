@@ -9,7 +9,9 @@ index READY state was not confirmed. No Firestore records or indexes were
 modified. Emulator-based rules tests were intentionally skipped (no Java
 installation). A read-only production `/api/orders` request returned
 `available: true` and `shippingFee: 0`, but authenticated workflows and the
-latest app deployment remain unverified. Vercel dashboard access requires
+authenticated order workflows remain unverified. GitHub reports Vercel
+deployment success for commit `607802b`, linked to project `benko-v2`; the
+live storefront and public routes loaded. Vercel dashboard access requires
 sign-in; local project-link metadata and a Vercel token are absent.
 
 ## Browser app
