@@ -32,10 +32,6 @@ export default function FeaturedCarousel({ products, loading }) {
     return () => window.clearTimeout(timer)
   }, [active, playing, slideCount])
 
-  function move(step) {
-    setActive((index) => (index + step + slideCount) % slideCount)
-  }
-
   return (
     <section
       aria-label="Featured manga"
@@ -130,11 +126,7 @@ export default function FeaturedCarousel({ products, loading }) {
             <p aria-live={playing ? 'off' : 'polite'} aria-atomic="true" className="sr-only">
               Slide {active + 1} of {slideCount}: {product.title}
             </p>
-            <button type="button" aria-label="Previous featured manga" onClick={() => move(-1)}
-              className="grid size-11 place-items-center rounded-sm text-muted hover:text-foreground focus-visible:outline-offset-[-3px]">
-              <StoreIcon name="previous" className="size-4" />
-            </button>
-            <div className="flex items-center">
+            <div className="flex items-center justify-center">
               {products.map((manga, index) => (
                 <button key={manga.id} type="button" aria-label={`Slide ${index + 1}: ${manga.title}`}
                   aria-current={index === active ? 'true' : undefined} onClick={() => setActive(index)}
@@ -146,10 +138,6 @@ export default function FeaturedCarousel({ products, loading }) {
                 </button>
               ))}
             </div>
-            <button type="button" aria-label="Next featured manga" onClick={() => move(1)}
-              className="grid size-11 place-items-center rounded-sm text-muted hover:text-foreground focus-visible:outline-offset-[-3px]">
-              <StoreIcon name="next" className="size-4" />
-            </button>
           </div>
         )}
       </div>
