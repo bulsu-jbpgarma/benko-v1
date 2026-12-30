@@ -16,7 +16,7 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
           <div className="absolute inset-0 bg-background/65" />
         </div>
         <Link to={details} state={state} onClick={onDetails} tabIndex={-1} aria-label={`View ${manga.title}`} className="relative z-[1] grid w-full place-items-center">
-          <ProductCover manga={manga} className="w-[86%] max-w-48 object-contain" />
+          <ProductCover manga={manga} className="w-[92%] max-w-52 object-contain" />
         </Link>
         <button type="button" disabled aria-label="Add to wishlist (not available yet)" title="Wishlist coming soon"
           className="absolute end-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-background/80 text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed">
