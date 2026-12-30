@@ -190,12 +190,12 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
   return (
     <header ref={headerRef} className="sticky top-0 z-30 h-16 bg-chrome/95 backdrop-blur-sm">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-background focus:p-3">Skip to content</a>
-      <div className="mx-auto flex h-full max-w-7xl items-center gap-4 px-4 sm:px-8">
+      <div className="mx-auto flex h-full max-w-6xl items-center gap-6 px-4 sm:px-8">
         <Link to="/" aria-label="Benko home" onClick={() => window.scrollTo(0, 0)}
           className="shrink-0 font-display text-3xl leading-none font-extrabold uppercase tracking-[.02em]">
           BENKO<span className="text-accent">.</span>
         </Link>
-        <nav aria-label="Main navigation" className="hidden items-center gap-6 text-sm font-bold lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm font-bold lg:flex">
           {links.map(([href, name]) => href === '#home' ? (
             <Link key={href} to="/" aria-current={href === section ? 'location' : undefined} onClick={(event) => navigateSection(event, href)}
               className="inline-flex min-h-11 items-center text-muted transition-colors hover:text-foreground aria-[current=location]:text-foreground motion-reduce:transition-none">{name}</Link>
@@ -215,7 +215,7 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
             <details className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}>
               <summary className={`${profileClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`} title={displayName}>
                   <Avatar><AvatarFallback><span aria-hidden="true" className="text-xs font-bold">{displayInitials}</span></AvatarFallback></Avatar>
-                  <span className="hidden max-w-20 truncate sm:inline lg:max-w-28" title={displayName}>{displayName}</span>
+                  <span className="hidden max-w-24 truncate sm:inline lg:max-w-36" title={displayName}>{displayName}</span>
               </summary>
                <div className="absolute end-0 z-10 mt-1 w-36 rounded-sm border border-border bg-surface p-1 shadow-lg">
                  <Link to="/account" className={profileLinkClass}>My Account</Link>
