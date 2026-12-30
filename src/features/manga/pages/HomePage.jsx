@@ -62,9 +62,7 @@ function CatalogShelf({ id, title, items, loading, error, retry, empty, filtered
               className="grid size-11 shrink-0 place-items-center rounded-sm border border-border text-muted hover:bg-field hover:text-foreground">
               <StoreIcon name="close" />
             </button>
-          ) : !error && (
-            <p className="hidden shrink-0 text-sm text-muted sm:block">{loading ? 'Loading manga…' : `${items.length} ${items.length === 1 ? 'title' : 'titles'}`}</p>
-          )}
+          ) : null}
         </div>
         {children}
       </div>

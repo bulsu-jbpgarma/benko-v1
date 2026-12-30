@@ -122,7 +122,7 @@ export default function FeaturedCarousel({ products, loading }) {
           )}
         </div>
         {slideCount > 1 && (
-          <div role="group" aria-label="Featured manga controls" className="absolute inset-x-0 bottom-0 mx-auto flex w-fit items-center justify-center">
+          <div role="group" aria-label="Featured manga controls" className="absolute inset-x-0 bottom-0 translate-y-2 mx-auto flex w-fit items-center justify-center">
             <p aria-live={playing ? 'off' : 'polite'} aria-atomic="true" className="sr-only">
               Slide {active + 1} of {slideCount}: {product.title}
             </p>

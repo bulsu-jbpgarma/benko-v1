@@ -1,5 +1,5 @@
 export function Pagination(props) {
-  return <nav data-slot="pagination" className="mt-6 flex justify-center" {...props} />
+  return <nav data-slot="pagination" className="mt-10 flex justify-center" {...props} />
 }
 
 export function PaginationContent(props) {
