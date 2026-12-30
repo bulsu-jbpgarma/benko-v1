@@ -40,6 +40,13 @@ states. MangaDex artwork represents the series; an edition-specific product
 cover needs separate verification. Entries without a local SKU use a sample
 price in the demo cart.
 
+The storefront uses the shared `.store-container` for the navbar, catalog
+content, and footer: `max-width: 80rem`, centered with `1rem` horizontal
+padding by default and `2rem` from the `sm` breakpoint upward. The navbar
+background remains full-width, while its inner content uses this container so
+the BENKO. wordmark and shopping controls align with the product grid. Do not
+add component-specific margins or alternate container widths.
+
 ## Color and surface rules
 
 Use the CSS variables in `src/styles/global.css` as the only source for static

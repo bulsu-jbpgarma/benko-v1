@@ -17,7 +17,7 @@ export default function Footer() {
 
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-7 px-4 py-8 sm:grid-cols-[minmax(0,1.5fr)_minmax(10rem,1fr)_minmax(10rem,1fr)] sm:gap-10 sm:px-8">
+      <div className="store-container grid gap-7 py-8 sm:grid-cols-[minmax(0,1.5fr)_minmax(10rem,1fr)_minmax(10rem,1fr)] sm:gap-10">
         <section id="about" aria-labelledby="footer-brand">
           <h2 id="footer-brand" className="font-display text-3xl leading-none font-extrabold uppercase tracking-[.02em]">
             BENKO<span className="text-accent">.</span>
@@ -48,7 +48,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
+        <div className="store-container flex flex-wrap items-center justify-between gap-3 py-3">
           <p className="text-sm text-muted">© {new Date().getFullYear()} Benko</p>
           <div className="flex items-center gap-4">
             <button type="button" onClick={backToTop} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-muted hover:text-foreground">

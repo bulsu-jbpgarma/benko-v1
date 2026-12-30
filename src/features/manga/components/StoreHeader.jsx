@@ -190,7 +190,7 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
   return (
     <header ref={headerRef} className="sticky top-0 z-30 h-16 bg-chrome/95 backdrop-blur-sm">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-background focus:p-3">Skip to content</a>
-      <div className="mx-auto flex h-full max-w-6xl items-center gap-6 px-4 sm:px-8">
+      <div className="store-container flex h-full items-center gap-6">
         <Link to="/" aria-label="Benko home" onClick={() => window.scrollTo(0, 0)}
           className="shrink-0 font-display text-3xl leading-none font-extrabold uppercase tracking-[.02em]">
           BENKO<span className="text-accent">.</span>
