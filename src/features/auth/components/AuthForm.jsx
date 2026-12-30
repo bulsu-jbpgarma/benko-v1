@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { getIdTokenResult } from 'firebase/auth'
 import { Helmet } from 'react-helmet'
 import { Link, useLocation, useNavigate } from 'react-router'
 import AuthLayout from '../../../layouts/AuthLayout.jsx'
@@ -60,9 +61,18 @@ export default function AuthForm({ signingUp }) {
     titleRef.current?.focus({ preventScroll: true })
   }, [])
 
-  function finishSignIn() {
+  async function finishSignIn(firebaseUser) {
+    let destination = location.state?.from
+    if (!destination) {
+      try {
+        const token = await getIdTokenResult(firebaseUser)
+        destination = token.claims.admin === true ? '/admin' : '/'
+      } catch {
+        destination = '/'
+      }
+    }
     submitted.current = true
-    navigate(location.state?.from || '/', {
+    navigate(destination, {
       replace: true,
       state: { browsing: location.state?.browsing },
     })
@@ -87,9 +97,10 @@ export default function AuthForm({ signingUp }) {
 
     setSubmitting(true)
     try {
-      if (signingUp) await signUp(email, password, location.state?.intent)
-      else await signIn(email, password, Boolean(data.get('remember')), location.state?.intent)
-      finishSignIn()
+      const firebaseUser = signingUp
+        ? await signUp(email, password, location.state?.intent)
+        : await signIn(email, password, Boolean(data.get('remember')), location.state?.intent)
+      await finishSignIn(firebaseUser)
     } catch (error) {
       setMessage(authErrorMessage(error))
       setSubmitting(false)
@@ -101,8 +112,8 @@ export default function AuthForm({ signingUp }) {
     setSubmitting(true)
     setMessage('')
     try {
-      await signInWithGoogle(Boolean(document.querySelector('#remember')?.checked), location.state?.intent)
-      finishSignIn()
+      const firebaseUser = await signInWithGoogle(Boolean(document.querySelector('#remember')?.checked), location.state?.intent)
+      await finishSignIn(firebaseUser)
     } catch (error) {
       if (error?.code !== 'auth/popup-closed-by-user' && error?.code !== 'auth/cancelled-popup-request') {
         setMessage(authErrorMessage(error))
