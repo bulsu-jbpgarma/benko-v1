@@ -16,20 +16,26 @@ export default function useCart() {
       return {}
     }
   })
-  const clearCart = useCallback(() => setCart({}), [])
+  const clearCart = useCallback(() => {
+    setCart({})
+    try { localStorage.removeItem(storageKey) } catch { /* Cart remains cleared in memory. */ }
+  }, [])
 
   useEffect(() => {
     let active = true
-    const ids = Object.keys(cart).filter((id) => !cart[id].product)
+    const ids = Object.keys(cart).filter((id) => !cart[id].product && !cart[id].resolved)
     if (ids.length) {
       Promise.all(ids.map(async (id) => [id, await getActiveProductById(id).catch(() => null)]))
         .then((entries) => {
           if (!active) return
-          setCart((current) => Object.fromEntries(entries.flatMap(([id, product]) => {
-            const entry = current[id]
-            if (!product || !entry?.quantity) return []
-            return [[id, { ...entry, quantity: Math.min(entry.quantity, product.stock), product }]]
-          }).filter(([, entry]) => entry.quantity > 0)))
+          setCart((current) => {
+            const next = { ...current }
+            for (const [id, product] of entries) {
+              if (!next[id] || next[id].product) continue
+              next[id] = { ...next[id], product, resolved: true }
+            }
+            return next
+          })
         })
     }
     return () => { active = false }
@@ -50,7 +56,8 @@ export default function useCart() {
   function changeQuantity(product, difference, title) {
     setCart((current) => {
       const entry = current[product.id]
-      const quantity = Math.max(0, Math.min((entry?.quantity ?? 0) + difference, product.stock))
+      const quantity = difference <= -(entry?.quantity ?? 0) ? 0
+        : Math.max(0, Math.min((entry?.quantity ?? 0) + difference, product.stock ?? 0))
       const next = { ...current }
       if (quantity) next[product.id] = { quantity, title: title ?? entry?.title ?? '', product }
       else delete next[product.id]
@@ -58,8 +65,10 @@ export default function useCart() {
     })
   }
 
-  const items = Object.entries(cart).filter(([, entry]) => entry.product).map(([, entry]) => entry)
+  const cartEntries = Object.entries(cart).map(([id, entry]) => ({ id, ...entry }))
+  const items = cartEntries.filter((entry) => entry.product && entry.quantity > 0)
+  const resolving = cartEntries.some((entry) => !entry.resolved && !entry.product)
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
 
-  return { items, itemCount, changeQuantity, clearCart }
+  return { items, cartEntries, resolving, itemCount, changeQuantity, clearCart }
 }

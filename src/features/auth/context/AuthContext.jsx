@@ -14,7 +14,7 @@ import {
 import { toast } from 'sonner'
 import { AuthContext } from './authContext.js'
 import { auth } from '../firebase.js'
-import useCart from '../../manga/hooks/useCart.js'
+import useCart from '../../cart/hooks/useCart.js'
 import { getActiveProductById } from '../../products/services/productService.js'
 
 function publicUser(firebaseUser, role = 'customer') {
@@ -30,7 +30,7 @@ function publicUser(firebaseUser, role = 'customer') {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const { items, itemCount, changeQuantity, clearCart } = useCart()
+  const { items, cartEntries, resolving, itemCount, changeQuantity, clearCart } = useCart()
 
   useEffect(() => {
     let active = true
@@ -93,7 +93,10 @@ export function AuthProvider({ children }) {
     user,
     loading,
     items: user && !loading ? items : [],
+    cartEntries: user && !loading ? cartEntries : [],
+    cartResolving: user && !loading ? resolving : false,
     itemCount: user && !loading ? itemCount : 0,
+    clearCart,
     changeQuantity: (product, difference, title) => {
       if (auth.currentUser && !loading) changeQuantity(product, difference, title)
     },

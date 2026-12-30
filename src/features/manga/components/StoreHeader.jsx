@@ -120,10 +120,10 @@ function SearchModal({ open, query, onQueryChange, manga, onClose, onSelect }) {
   )
 }
 
-export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
+export default function StoreHeader({ itemCount, onOpenCart, onOpenSearch, openSearch = false, manga = [] }) {
   const [section, setSection] = useState(currentSection)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(openSearch)
   const [query, setQuery] = useState('')
   const headerRef = useRef(null)
   const searchButtonRef = useRef(null)
@@ -157,19 +157,20 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
     function openWithShortcut(event) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        setSearchOpen(true)
+        if (onOpenSearch) onOpenSearch()
+        else setSearchOpen(true)
       }
     }
     document.addEventListener('keydown', openWithShortcut)
     return () => document.removeEventListener('keydown', openWithShortcut)
-  }, [])
+  }, [onOpenSearch])
 
   function navigateSection(event, href) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     setMenuOpen(false)
-    if (href === '#home' && window.location.pathname !== '/') {
-      navigate('/')
+    if (window.location.pathname !== '/') {
+      navigate(href === '#home' ? '/' : `/${href}`)
       return
     }
     const target = document.getElementById(href.slice(1))
@@ -205,7 +206,7 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
-          <button ref={searchButtonRef} type="button" aria-label="Search products" onClick={() => setSearchOpen(true)}
+          <button ref={searchButtonRef} type="button" aria-label="Search products" onClick={() => onOpenSearch ? onOpenSearch() : setSearchOpen(true)}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted hover:bg-field hover:text-foreground"><StoreIcon name="search" /></button>
           {loading ? (
             <span aria-label="Loading account" aria-busy="true" className="grid size-11 place-items-center rounded-md text-muted">

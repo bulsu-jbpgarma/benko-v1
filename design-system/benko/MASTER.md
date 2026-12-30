@@ -27,7 +27,7 @@ brand red for the period, with the period attached directly to the name.
 | Pagination | Circular 44px-minimum page buttons and pill-shaped previous/next controls; active page uses brand red with ink text for contrast; preserve centered positioning |
 | Product cards | Use `#1A1A1A` surfaces, `#303030` borders, large uncropped covers, `#D84040` prices, off-white medium-weight titles, muted title-case genre labels, and deep-red Buy now actions. Keep the borderless cart control and top-right heart control with 44px minimum hit areas |
 | Authentication | Use a full-height 60/40 split-screen: cinematic black branding panel on the left and a centered, borderless shadcn-style form on the right. Show BENKO. once on desktop and once above the form on mobile. Keep compact labels, rounded-lg fields/buttons, deep-red primary actions, outline Google action, muted descriptions, and visible accent focus/error states. |
-| Interaction | Featured carousel rotates every six seconds, pauses on hover or keyboard focus, and respects reduced motion. Use visible keyboard focus, labeled controls, search results feedback, and a native modal cart. |
+| Interaction | Featured carousel rotates automatically, pauses on hover or keyboard focus, and respects reduced motion. Use visible keyboard focus, labeled controls, search results feedback, and a native modal cart. |
 
 Derived from the local UI/UX Pro Max `ui-reasoning.csv` E-commerce showcase
 pattern, `typography.csv` pairing 49, and `ux-guidelines.csv` entries on
@@ -37,8 +37,7 @@ motion suggestions. No gradients or translucent surfaces on the storefront.
 
 Catalog cards reserve a 2:3 cover area through loading and missing-image
 states. MangaDex artwork represents the series; an edition-specific product
-cover needs separate verification. Entries without a local SKU use a sample
-price in the demo cart.
+cover needs separate verification.
 
 The storefront uses the shared `.store-container` for the navbar, catalog
 content, and footer: `max-width: 80rem`, centered with `1rem` horizontal
@@ -94,6 +93,54 @@ cinematic hero artwork and blend its lower edge into the neutral background.
 Keep the split authentication composition, rotating artwork, compact shadcn
 fields, dialogs, drawers, pill genre filters, circular pagination, and folded
 red price ribbon. Manga covers remain prominent and use `object-contain`.
+
+## Cart, checkout, and order receipt
+
+`/cart` is a public shopping cart page (checkout requires sign-in); `/checkout`
+and `/orders/:orderId/confirmation` require Firebase authentication. The
+shared Cart → Checkout → Confirmation progress indicator is informational,
+not a shortcut to an unplaced order. Cart items are compact horizontal rows
+with 2:3 cover thumbnails, quantities, unit prices and subtotals. The
+65/35 desktop layout stacks on mobile; the summary is sticky on desktop.
+Use rounded-xl charcoal Cards, rounded-md inputs and actions, regular Barlow
+sentence-case headings, subtle separators and visible field-level errors.
+Keep the navbar/footer and storefront container consistent across steps.
+
+Checkout collects email, phone, first/last name, province, city, barangay,
+street, four-digit Philippine postal code, and Cash on Delivery. There is no
+external address data provider, discount system or alternate payment gateway.
+Shipping must be configured as the integer-centavo server environment variable
+`ORDER_SHIPPING_FEE_CENTAVOS` (zero is accepted only when explicitly configured);
+the checkout endpoint reports unavailable and blocks Place Order otherwise.
+No guessed fee or client-authored order writes are allowed.
+
+The trusted Vercel `/api/orders` endpoint requires server-only
+`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` plus
+the shipping fee. Never expose service-account keys through `VITE_` variables.
+It verifies the Firebase ID token, validates contact/address and cart quantities,
+reads current product status/stock/price, and writes stock decrements and an
+order in one Admin SDK Firestore transaction. Monetary fields are integer PHP
+centavos. If the quoted cart price differs from the current product price,
+checkout rejects the order instead of silently charging a different amount.
+Order documents in `orders/{orderId}` contain customerId, contact,
+immutable item snapshots (productId, SKU, title, author, volume, edition,
+imageUrl, quantity, unitPrice, lineTotal), subtotal, shippingFee, discount
+(currently zero), total, currency, paymentMethod (`cod`), paymentStatus
+(`unpaid`), fulfillment `status` (`placed`), and server createdAt/updatedAt.
+The order ID derives from customer UID and a persisted random submission key;
+transaction retries and repeat requests return the same order without a second
+stock decrement. Cart data clears only after success and survives failures.
+
+Firestore rules permit order reads by owner or admin and deny all browser
+writes; deploy the updated rules before enabling the Vercel order endpoint,
+only after approval. Confirmation reads the committed order
+by ID, survives refresh, and shows loading, denied, and missing states without
+faking payment or fulfillment. The account order-history list is not connected
+yet. Checkout form, Place Order and confirmation are intentionally mostly
+static; quantity/action press feedback uses short reduced-motion-safe CSS.
+Unavailable cart entries remain visible for removal. A hosted Vercel backend,
+configured fee and deployed rules are required before live placement can work;
+local Vite preview alone does not host `/api/orders`.
 
 ## Admin workspace
 

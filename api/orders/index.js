@@ -1,0 +1,109 @@
+import { createHash } from 'node:crypto'
+import { cert, getApps, initializeApp } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
+import { FieldValue, getFirestore } from 'firebase-admin/firestore'
+
+export const config = { runtime: 'nodejs' }
+
+function configuration() {
+  const fee = process.env.ORDER_SHIPPING_FEE_CENTAVOS
+  if (!/^(0|[1-9]\d*)$/.test(fee ?? '') || !Number.isSafeInteger(Number(fee))) return null
+  if (!process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL || !process.env.FIREBASE_PRIVATE_KEY) return null
+  if (!getApps().length) initializeApp({
+    credential: cert({
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+    }),
+  })
+  return Number(fee)
+}
+
+function json(body, status = 200) {
+  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+}
+
+async function customer(request) {
+  const token = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
+  return token ? getAuth().verifyIdToken(token, true).catch(() => null) : null
+}
+
+function validateContact(input) {
+  const values = {}
+  const lengths = { email: 254, phone: 20, firstName: 80, lastName: 80, province: 100, city: 100, barangay: 100, street: 240, postalCode: 10 }
+  for (const [field, max] of Object.entries(lengths)) {
+    const value = input?.[field]
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > max) return null
+    values[field] = value.trim()
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)
+    || !/^\+?[\d\s()-]{7,20}$/.test(values.phone)
+    || !/^\d{4}$/.test(values.postalCode)) return null
+  return values
+}
+
+export async function GET() {
+  const shippingFee = configuration()
+  return json({ available: shippingFee !== null, shippingFee })
+}
+
+export async function POST(request) {
+  const shippingFee = configuration()
+  if (shippingFee === null) return json({ error: 'Checkout is not configured.' }, 503)
+  const identity = await customer(request)
+  if (!identity) return json({ error: 'Sign in again to place your order.' }, 401)
+  let input
+  try { input = await request.json() } catch { return json({ error: 'Invalid order request.' }, 400) }
+  const contact = validateContact(input?.contact)
+  const entries = input?.items
+  if (!contact || !Array.isArray(entries) || entries.length < 1 || entries.length > 30
+    || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input?.requestId ?? '')
+    || input.paymentMethod !== 'cod'
+    || entries.some((entry) => !entry || typeof entry.id !== 'string' || !/^[\w-]{1,120}$/.test(entry.id)
+      || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1 || entry.quantity > 100
+      || !Number.isSafeInteger(entry.unitPrice) || entry.unitPrice < 0)
+    || new Set(entries.map(({ id }) => id)).size !== entries.length) return json({ error: 'Check your order details.' }, 400)
+
+  const db = getFirestore()
+  const orderId = createHash('sha256').update(`${identity.uid}:${input.requestId}`).digest('hex').slice(0, 32)
+  const orderRef = db.collection('orders').doc(orderId)
+  const productRefs = entries.map(({ id }) => db.collection('products').doc(id))
+  try {
+    await db.runTransaction(async (transaction) => {
+      const existing = await transaction.get(orderRef)
+      if (existing.exists) return
+      const products = await transaction.getAll(...productRefs)
+      let subtotal = 0
+      const lines = products.map((snapshot, index) => {
+        const product = snapshot.data()
+        const quantity = entries[index].quantity
+        if (!product || product.status !== 'active' || !Number.isSafeInteger(product.stock) || product.stock < quantity
+          || !Number.isSafeInteger(product.price) || product.price < 0 || product.currency !== 'PHP') {
+          throw new Error('A product is unavailable or has insufficient stock. Review your cart.')
+        }
+        if (product.price !== entries[index].unitPrice) throw new Error('A product price changed. Refresh your cart before placing the order.')
+        subtotal += product.price * quantity
+        if (!Number.isSafeInteger(subtotal)) throw new Error('Order total is invalid.')
+        return { productId: snapshot.id, sku: product.sku, title: product.title, author: product.author,
+          volume: product.volume, edition: product.edition, imageUrl: product.imageUrl,
+          quantity, unitPrice: product.price, lineTotal: product.price * quantity }
+      })
+      const total = subtotal + shippingFee
+      if (!Number.isSafeInteger(total)) throw new Error('Order total is invalid.')
+      for (let index = 0; index < products.length; index += 1) {
+        transaction.update(productRefs[index], { stock: products[index].data().stock - entries[index].quantity,
+          updatedAt: FieldValue.serverTimestamp() })
+      }
+      transaction.create(orderRef, {
+        customerId: identity.uid, contact, items: lines, subtotal, shippingFee, discount: 0, total,
+        currency: 'PHP', paymentMethod: 'cod', paymentStatus: 'unpaid', status: 'placed',
+        createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+      })
+    })
+    return json({ orderId })
+  } catch (error) {
+    if (error.message.startsWith('A product') || error.message === 'Order total is invalid.') return json({ error: error.message }, 409)
+    console.error('Order creation failed', error)
+    return json({ error: 'Could not place your order. Your cart was kept; please try again.' }, 500)
+  }
+}

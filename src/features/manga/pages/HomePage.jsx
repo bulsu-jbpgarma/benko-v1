@@ -9,7 +9,7 @@ import CatalogCardSkeleton from '../components/CatalogCardSkeleton.jsx'
 import FeaturedCarousel from '../components/FeaturedCarousel.jsx'
 import Footer from '../components/Footer.jsx'
 import GenreFilter from '../components/GenreFilter.jsx'
-import ShoppingCart from '../components/ShoppingCart.jsx'
+import ShoppingCart from '../../cart/components/ShoppingCart.jsx'
 import StoreHeader from '../components/StoreHeader.jsx'
 import StoreIcon from '../components/StoreIcon.jsx'
 import useStoreCatalog from '../hooks/useStoreCatalog.js'
@@ -243,7 +243,7 @@ export default function HomePage({ openCart = false }) {
         <title>Manga Bookstore | Benko</title>
         <meta name="description" content="Explore Benko’s catalog of physical manga volumes. Your next chapter starts here." />
       </Helmet>
-      <StoreHeader manga={[...knownManga.values()]} itemCount={itemCount}
+      <StoreHeader manga={[...knownManga.values()]} itemCount={itemCount} openSearch={Boolean(location.state?.openSearch)}
         onOpenCart={() => {
           if (user) cartDialog.current.showModal()
           else requestSignIn('/cart')

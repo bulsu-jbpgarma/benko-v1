@@ -26,11 +26,11 @@ export default function AccountPage({ orders = false }) {
           <dt className="text-xs font-bold tracking-widest text-link uppercase">Signed in as</dt>
           <dd className="min-w-0 break-words text-base font-bold">{user.email || user.displayName || 'Benko reader'}</dd>
         </dl>
-        <p className="mt-4 text-[.8125rem] text-muted">Checkout isn’t connected yet.</p>
+        <p className="mt-4 text-[.8125rem] text-muted">Order history will be available here after it is connected.</p>
         {orders && (
           <section className="mt-4 border-t border-border pt-4" aria-labelledby="orders-title">
             <h3 id="orders-title" className="font-bold">Order history</h3>
-            <p className="text-sm text-muted">You don’t have any orders yet.</p>
+            <p className="text-sm text-muted">Order history is not connected yet. Keep your confirmation link to view a placed order.</p>
           </section>
         )}
 

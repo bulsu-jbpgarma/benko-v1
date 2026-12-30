@@ -9,7 +9,9 @@ import AccountPage from './features/auth/pages/AccountPage.jsx'
 import HomePage from './features/manga/pages/HomePage.jsx'
 import ProductDetailsPage from './features/manga/pages/ProductDetailsPage.jsx'
 import NotFoundPage from './features/manga/pages/NotFoundPage.jsx'
-import CheckoutPage from './features/manga/pages/CheckoutPage.jsx'
+import CartPage from './features/cart/pages/CartPage.jsx'
+import CheckoutPage from './features/orders/pages/CheckoutPage.jsx'
+import OrderConfirmationPage from './features/orders/pages/OrderConfirmationPage.jsx'
 
 const AdminLayout = lazy(() => import('./layouts/AdminLayout.jsx'))
 const OverviewPage = lazy(() => import('./features/admin/pages/OverviewPage.jsx'))
@@ -67,8 +69,9 @@ export default function App() {
           <Route path="/sign-up" element={<AuthForm signingUp />} />
           <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
           <Route path="/account/orders" element={<ProtectedRoute><AccountPage orders /></ProtectedRoute>} />
-          <Route path="/cart" element={<ProtectedRoute><HomePage openCart /></ProtectedRoute>} />
+          <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+          <Route path="/orders/:orderId/confirmation" element={<ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>} />
           <Route path="/admin" element={<AdminRoute />}>
             <Route element={<Suspense fallback={<main role="status" className="p-8 text-muted">Loading admin workspace…</main>}><AdminLayout /></Suspense>}>
               <Route index element={<OverviewPage />} />

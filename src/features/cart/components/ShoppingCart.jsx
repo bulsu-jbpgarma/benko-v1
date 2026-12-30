@@ -1,9 +1,9 @@
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import Toaster from '../../../components/ui/Sonner.jsx'
-import formatPrice from '../formatPrice.js'
-import ProductCover from './ProductCover.jsx'
-import StoreIcon from './StoreIcon.jsx'
+import formatPrice from '../../manga/formatPrice.js'
+import ProductCover from '../../manga/components/ProductCover.jsx'
+import StoreIcon from '../../manga/components/StoreIcon.jsx'
 
 const quantityButton = 'grid size-11 place-items-center rounded-sm border border-field-border hover:bg-field disabled:cursor-default disabled:opacity-45'
 
@@ -64,9 +64,8 @@ export default function ShoppingCart({ dialogRef, items, onQuantityChange, onClo
             <p aria-live="polite" aria-atomic="true" className="flex justify-between gap-4 font-bold">
               <span>Subtotal</span><span>{formatPrice(subtotal)}</span>
             </p>
-            <p className="mt-2 text-sm text-muted">This is a sample cart. Checkout is not available yet.</p>
-            <Link to="/checkout" className="mt-4 inline-flex min-h-11 items-center rounded-sm bg-action px-4 font-bold hover:bg-action-hover">
-              Checkout preview
+            <Link to="/cart" onClick={() => dialogRef.current?.close()} className="mt-4 inline-flex min-h-11 items-center rounded-sm bg-action px-4 font-bold hover:bg-action-hover">
+              View shopping cart
             </Link>
           </div>
         </>

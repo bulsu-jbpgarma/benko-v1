@@ -71,6 +71,23 @@ test('customers cannot write products or mint their own admin claim', async () =
   await assertFails(getDoc(doc(guestDb(), 'profiles', 'customer')))
 })
 
+test('orders are readable only by their owner or admin, and browser writes are denied', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'orders', 'sample'), {
+      customerId: 'customer', total: 59900, status: 'placed',
+    })
+  })
+  assert.equal((await assertSucceeds(getDoc(doc(customerDb(), 'orders', 'sample')))).exists(), true)
+  await assertSucceeds(getDoc(doc(adminDb(), 'orders', 'sample')))
+  await assertFails(getDoc(doc(guestDb(), 'orders', 'sample')))
+  await assertFails(getDoc(doc(env.authenticatedContext('other').firestore(), 'orders', 'sample')))
+  await assertSucceeds(getDocs(query(collection(customerDb(), 'orders'), where('customerId', '==', 'customer'))))
+  await assertFails(getDocs(collection(customerDb(), 'orders')))
+  await assertFails(setDoc(doc(customerDb(), 'orders', 'new'), { customerId: 'customer' }))
+  await assertFails(updateDoc(doc(customerDb(), 'orders', 'sample'), { total: 1 }))
+  await assertFails(setDoc(doc(adminDb(), 'orders', 'admin-new'), { customerId: 'customer' }))
+})
+
 test('admin creation requires an atomic SKU reservation and validates fields', async () => {
   await assertFails(setDoc(doc(adminDb(), 'products', 'unreserved'), product()))
   await assertFails(setDoc(doc(adminDb(), 'productSkus', 'BENKO-999'), { productId: 'missing' }))
