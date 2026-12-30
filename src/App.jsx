@@ -1,6 +1,10 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import Toaster from './components/ui/Sonner.jsx'
+import AdminLayout from './layouts/AdminLayout.jsx'
+import OverviewPage from './features/admin/pages/OverviewPage.jsx'
+import ProductsPage from './features/admin/pages/ProductsPage.jsx'
+import ProductEditorPlaceholder from './features/admin/pages/ProductEditorPlaceholder.jsx'
 import AuthForm from './features/auth/components/AuthForm.jsx'
 import AdminRoute from './features/auth/components/AdminRoute.jsx'
 import ProtectedRoute from './features/auth/components/ProtectedRoute.jsx'
@@ -47,16 +51,6 @@ function ScrollToTop() {
   return null
 }
 
-// Temporary route content for Phase 1; the dashboard and product UI arrive in Phase 2.
-function AdminPlaceholder() {
-  return (
-    <main className="mx-auto max-w-7xl px-4 py-12">
-      <h1 className="font-display text-3xl font-bold">BENKO admin</h1>
-      <p className="mt-2 text-muted">Admin access is ready. Inventory management is coming next.</p>
-    </main>
-  )
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -74,10 +68,12 @@ export default function App() {
           <Route path="/cart" element={<ProtectedRoute><HomePage openCart /></ProtectedRoute>} />
           <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
           <Route path="/admin" element={<AdminRoute />}>
-            <Route index element={<AdminPlaceholder />} />
-            <Route path="products" element={<AdminPlaceholder />} />
-            <Route path="products/new" element={<AdminPlaceholder />} />
-            <Route path="products/:id/edit" element={<AdminPlaceholder />} />
+            <Route element={<AdminLayout />}>
+              <Route index element={<OverviewPage />} />
+              <Route path="products" element={<ProductsPage />} />
+              <Route path="products/new" element={<ProductEditorPlaceholder />} />
+              <Route path="products/:id/edit" element={<ProductEditorPlaceholder />} />
+            </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
