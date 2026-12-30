@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import Toaster from './components/ui/Sonner.jsx'
 import AuthForm from './features/auth/components/AuthForm.jsx'
 import AdminRoute from './features/auth/components/AdminRoute.jsx'
 import ProtectedRoute from './features/auth/components/ProtectedRoute.jsx'
 import { AuthProvider } from './features/auth/context/AuthContext.jsx'
-import AccountPage from './features/auth/pages/AccountPage.jsx'
+import AccountSettingsLayout from './features/auth/components/AccountSettingsLayout.jsx'
+import ProfilePage from './features/auth/pages/ProfilePage.jsx'
+import AddressesPage from './features/auth/pages/AddressesPage.jsx'
+import CustomerOrdersPage from './features/orders/pages/CustomerOrdersPage.jsx'
 import HomePage from './features/manga/pages/HomePage.jsx'
 import ProductDetailsPage from './features/manga/pages/ProductDetailsPage.jsx'
 import NotFoundPage from './features/manga/pages/NotFoundPage.jsx'
@@ -18,6 +21,8 @@ const OverviewPage = lazy(() => import('./features/admin/pages/OverviewPage.jsx'
 const ProductsPage = lazy(() => import('./features/admin/pages/ProductsPage.jsx'))
 const ProductEditorPage = lazy(() => import('./features/admin/pages/ProductEditorPage.jsx'))
 const ProductViewPage = lazy(() => import('./features/admin/pages/ProductViewPage.jsx'))
+const OrdersPage = lazy(() => import('./features/admin/pages/OrdersPage.jsx'))
+const OrderDetailsPage = lazy(() => import('./features/admin/pages/OrderDetailsPage.jsx'))
 
 const legacyRoutes = { '#home': '/', '#sign-in': '/sign-in', '#sign-up': '/sign-up' }
 
@@ -67,8 +72,13 @@ export default function App() {
           <Route path="/products/:id" element={<ProductDetailsPage />} />
           <Route path="/sign-in" element={<AuthForm signingUp={false} />} />
           <Route path="/sign-up" element={<AuthForm signingUp />} />
-          <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
-          <Route path="/account/orders" element={<ProtectedRoute><AccountPage orders /></ProtectedRoute>} />
+          <Route path="/account" element={<ProtectedRoute><AccountSettingsLayout /></ProtectedRoute>}>
+            <Route index element={<Navigate to="/account/profile" replace />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="addresses" element={<AddressesPage />} />
+            <Route path="orders" element={<CustomerOrdersPage />} />
+          </Route>
+          <Route path="/account/orders/:orderId" element={<ProtectedRoute><OrderConfirmationPage history /></ProtectedRoute>} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
           <Route path="/orders/:orderId/confirmation" element={<ProtectedRoute><OrderConfirmationPage /></ProtectedRoute>} />
@@ -79,6 +89,8 @@ export default function App() {
               <Route path="products/new" element={<ProductEditorPage />} />
               <Route path="products/:id" element={<ProductViewPage />} />
               <Route path="products/:id/edit" element={<ProductEditorPage />} />
+              <Route path="orders" element={<OrdersPage />} />
+              <Route path="orders/:orderId" element={<OrderDetailsPage />} />
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />

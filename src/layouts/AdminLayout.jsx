@@ -9,8 +9,9 @@ const navItemClass = 'flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm f
 const navItems = [
   { to: '/admin', label: 'Overview', number: '01', end: true, icon: 'arrow-up' },
   { to: '/admin/products', label: 'Products', number: '02', end: false, icon: 'bag' },
+  { to: '/admin/orders', label: 'Orders', end: false, icon: 'arrow' },
 ]
-const futureItems = ['Inventory', 'Orders', 'Customers', 'Settings']
+const futureItems = ['Inventory', 'Customers', 'Settings']
 
 export default function AdminLayout() {
   const { user, signOut } = useAuth()

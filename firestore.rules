@@ -85,19 +85,55 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn() && request.auth.uid == userId
         && request.resource.data.keys().hasAll(['displayName', 'createdAt', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['displayName', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'firstName', 'lastName', 'phone', 'defaultAddressId', 'createdAt', 'updatedAt'])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 100
+        && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string && request.resource.data.firstName.size() <= 80))
+        && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string && request.resource.data.lastName.size() <= 80))
+        && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 20))
+        && (!('defaultAddressId' in request.resource.data) || (request.resource.data.defaultAddressId is string && request.resource.data.defaultAddressId.size() <= 128))
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
       allow update: if signedIn() && request.auth.uid == userId
         && request.resource.data.keys().hasAll(['displayName', 'createdAt', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['displayName', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'firstName', 'lastName', 'phone', 'defaultAddressId', 'createdAt', 'updatedAt'])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 100
+        && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string && request.resource.data.firstName.size() <= 80))
+        && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string && request.resource.data.lastName.size() <= 80))
+        && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 20))
+        && (!('defaultAddressId' in request.resource.data) || (request.resource.data.defaultAddressId is string && request.resource.data.defaultAddressId.size() <= 128))
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
+    }
+    match /profiles/{userId}/addresses/{addressId} {
+      function validAddress(data) {
+        return data.keys().hasAll(['label', 'firstName', 'lastName', 'phone', 'province',
+          'city', 'barangay', 'street', 'postalCode', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['label', 'firstName', 'lastName', 'phone', 'province',
+          'city', 'barangay', 'street', 'postalCode', 'createdAt', 'updatedAt'])
+          && data.label is string && data.label.size() > 0 && data.label.size() <= 40
+          && data.firstName is string && data.firstName.size() > 0 && data.firstName.size() <= 80
+          && data.lastName is string && data.lastName.size() > 0 && data.lastName.size() <= 80
+          && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20
+          && data.province is string && data.province.size() > 0 && data.province.size() <= 100
+          && data.city is string && data.city.size() > 0 && data.city.size() <= 100
+          && data.barangay is string && data.barangay.size() > 0 && data.barangay.size() <= 100
+          && data.street is string && data.street.size() > 0 && data.street.size() <= 240
+          && data.postalCode is string && data.postalCode.matches('^[0-9]{4}$')
+          && data.createdAt is timestamp && data.updatedAt is timestamp;
+      }
+      allow get, list: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() && request.auth.uid == userId
+        && validAddress(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if signedIn() && request.auth.uid == userId
+        && validAddress(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == userId;
     }
     match /orders/{orderId} {
       allow get: if isAdmin() || (signedIn() && resource.data.customerId == request.auth.uid);

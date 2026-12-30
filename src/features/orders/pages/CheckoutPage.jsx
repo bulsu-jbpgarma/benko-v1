@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet'
 import { Link, useNavigate } from 'react-router'
+import { toast } from 'sonner'
 import { useAuth } from '../../auth/context/useAuth.js'
 import CheckoutProgress from '../../cart/components/CheckoutProgress.jsx'
 import OrderSummary from '../../cart/components/OrderSummary.jsx'
@@ -8,6 +9,7 @@ import ProductCover from '../../manga/components/ProductCover.jsx'
 import StoreHeader from '../../manga/components/StoreHeader.jsx'
 import Footer from '../../manga/components/Footer.jsx'
 import formatPrice from '../../manga/formatPrice.js'
+import { loadAddresses, loadProfile, saveAddress, setDefaultAddress } from '../../auth/services/accountService.js'
 import { getCheckoutConfig, placeOrder } from '../services/orderService.js'
 
 const fields = [
@@ -42,6 +44,10 @@ export default function CheckoutPage() {
   const [config, setConfig] = useState(null)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [addresses, setAddresses] = useState([])
+  const [selectedAddress, setSelectedAddress] = useState('new')
+  const [saveNewAddress, setSaveNewAddress] = useState(false)
+  const [addressLabel, setAddressLabel] = useState('Home')
   const submittingRef = useRef(false)
   const subtotal = cartEntries.reduce((sum, { product, quantity }) => sum + (product?.price ?? 0) * quantity, 0)
   const validCart = !cartResolving && cartEntries.length > 0 && cartEntries.every(({ product, quantity }) =>
@@ -52,11 +58,33 @@ export default function CheckoutPage() {
     getCheckoutConfig().then((value) => { if (active) setConfig(value) }, () => { if (active) setConfig({ available: false }) })
     return () => { active = false }
   }, [])
+  useEffect(() => {
+    let active = true
+    Promise.all([loadProfile(user.uid), loadAddresses(user.uid)]).then(([profile, list]) => {
+      if (!active) return
+      setAddresses(list)
+      setValues((current) => ({
+        ...current,
+        email: current.email || user.email || '',
+        phone: current.phone || profile?.phone || '',
+        firstName: profile?.firstName || current.firstName || '',
+        lastName: profile?.lastName || current.lastName || '',
+      }))
+      if (list.length) setSelectedAddress(list.some((item) => item.id === profile?.defaultAddressId) ? profile.defaultAddressId : list[0].id)
+    }, () => { if (active) setError('Could not load saved addresses. You can still enter a new address.') })
+    return () => { active = false }
+  }, [user.uid, user.email])
+
+  const activeAddress = addresses.find((item) => item.id === selectedAddress)
+  const contact = activeAddress ? { ...values, ...Object.fromEntries(
+    ['firstName', 'lastName', 'phone', 'province', 'city', 'barangay', 'street', 'postalCode']
+      .map((key) => [key, activeAddress[key]])) } : values
 
   async function submit(event) {
     event.preventDefault()
     if (submittingRef.current || !validCart || !config?.available) return
-    const nextErrors = validate(values)
+    const nextErrors = validate(contact)
+    if (!activeAddress && saveNewAddress && !addressLabel.trim()) nextErrors['address-label'] = 'Enter an address label.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) {
       document.getElementById(Object.keys(nextErrors)[0])?.focus()
@@ -71,10 +99,16 @@ export default function CheckoutPage() {
       sessionStorage.setItem('benko-order-request', requestId)
       const orderId = await placeOrder({
         requestId, items: cartEntries.map(({ id, quantity, product }) => ({ id, quantity, unitPrice: product.price })),
-        contact: values, paymentMethod: 'cod',
+        contact, shippingLabel: activeAddress?.label || addressLabel, paymentMethod: 'cod',
       })
       clearCart()
       sessionStorage.removeItem('benko-order-request')
+      if (!activeAddress && saveNewAddress) {
+        try {
+          const id = await saveAddress(user.uid, { ...values, label: addressLabel })
+          if (!addresses.length) await setDefaultAddress(user.uid, id)
+        } catch { toast.error('Order placed, but the address could not be saved.', { toasterId: 'storefront' }) }
+      }
       navigate(`/orders/${orderId}/confirmation`, { replace: true })
     } catch (cause) {
       setError(cause.message || 'Could not place your order. Your cart was kept.')
@@ -91,22 +125,42 @@ export default function CheckoutPage() {
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-semibold">Checkout</h1><Link to="/cart" className="text-sm text-link underline underline-offset-4">Return to cart</Link></div>
       <form id="checkout-form" onSubmit={submit} noValidate className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,13fr)_minmax(18rem,7fr)]">
         <div className="min-w-0 space-y-6">
-          {[['Contact information', fields.slice(0, 2)], ['Shipping information', fields.slice(2)]].map(([heading, sectionFields]) =>
+          {addresses.length > 0 && <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+            <h2 className="mb-4 text-xl font-semibold">Shipping address</h2>
+            <div role="radiogroup" aria-label="Saved shipping addresses" className="space-y-2">
+              {addresses.map((address) => <label key={address.id} className="flex cursor-pointer gap-3 rounded-md border border-border bg-field p-3 text-sm">
+                <input type="radio" name="selectedAddress" checked={selectedAddress === address.id} onChange={() => setSelectedAddress(address.id)} className="accent-action" />
+                <span><strong>{address.label}</strong> · {address.firstName} {address.lastName}<br /><span className="text-muted">{address.street}, {address.barangay}, {address.city}, {address.province} {address.postalCode}</span></span>
+              </label>)}
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-border bg-field px-3 text-sm"><input type="radio" name="selectedAddress" checked={selectedAddress === 'new'} onChange={() => setSelectedAddress('new')} className="accent-action" />Use a new shipping address</label>
+            </div>
+          </section>}
+          {[['Contact information', fields.slice(0, 2)], ...(selectedAddress === 'new' ? [['Shipping information', fields.slice(2)]] : [])].map(([heading, sectionFields]) =>
             <section key={heading} className="rounded-xl border border-border bg-surface p-5 sm:p-6">
               <h2 className="mb-5 text-xl font-semibold">{heading}</h2>
               <div className="grid gap-4 sm:grid-cols-2">{sectionFields.map(([key, label, type, autoComplete, maxLength]) =>
                 <div key={key} className={key === 'street' ? 'sm:col-span-2' : ''}>
                   <label htmlFor={key} className="mb-1.5 block text-sm font-medium">{label} <span aria-hidden="true" className="text-accent">*</span></label>
-                  <input id={key} name={key} type={type} autoComplete={autoComplete} maxLength={maxLength} required value={values[key]}
+                  <input id={key} name={key} type={type} autoComplete={autoComplete} maxLength={maxLength} required
+                    value={activeAddress && key === 'phone' ? activeAddress.phone : values[key]} disabled={Boolean(activeAddress && key === 'phone')}
                     onChange={(event) => setValues((current) => ({ ...current, [key]: event.target.value }))}
                     aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `${key}-error` : undefined}
                     className="min-h-11 w-full rounded-md border border-border bg-field px-3 text-foreground outline-none focus-visible:border-link aria-[invalid=true]:border-accent" />
                   {errors[key] && <p id={`${key}-error`} role="alert" className="mt-1 text-sm text-link">{errors[key]}</p>}
                 </div>)}</div>
             </section>)}
+          {selectedAddress === 'new' && <label className="flex min-h-11 items-center gap-3 text-sm text-muted">
+            <input type="checkbox" checked={saveNewAddress} onChange={(event) => setSaveNewAddress(event.target.checked)} className="accent-action" />Save this address to my account
+          </label>}
+          {selectedAddress === 'new' && saveNewAddress && <div><label htmlFor="address-label" className="mb-1 block text-sm font-medium">Address label</label>
+            <input id="address-label" value={addressLabel} maxLength={40} onChange={(event) => setAddressLabel(event.target.value)}
+              aria-invalid={Boolean(errors['address-label'])} aria-describedby={errors['address-label'] ? 'address-label-error' : undefined}
+              className="min-h-11 w-full rounded-md border border-border bg-field px-3 aria-[invalid=true]:border-accent" />
+            {errors['address-label'] && <p role="alert" id="address-label-error" className="mt-1 text-sm text-link">{errors['address-label']}</p>}</div>}
           <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <h2 className="mb-4 text-xl font-semibold">Payment method</h2>
             <label className="flex items-start gap-3 rounded-md border border-border bg-field p-4"><input type="radio" name="paymentMethod" value="cod" defaultChecked className="mt-1 accent-action" /><span><strong className="block font-medium">Cash on Delivery</strong><span className="text-sm text-muted">Pay when your order is delivered.</span></span></label>
+            <p className="mt-3 text-sm text-muted">Demo checkout: no electronic payment is processed.</p>
           </section>
         </div>
         <OrderSummary subtotal={subtotal} shippingFee={config?.available ? config.shippingFee : null}

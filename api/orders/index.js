@@ -5,9 +5,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 
 export const config = { runtime: 'nodejs' }
 
-function configuration() {
-  const fee = process.env.ORDER_SHIPPING_FEE_CENTAVOS
-  if (!/^(0|[1-9]\d*)$/.test(fee ?? '') || !Number.isSafeInteger(Number(fee))) return null
+export function initializeOrderBackend() {
   if (!process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL || !process.env.FIREBASE_PRIVATE_KEY) return null
   if (!getApps().length) initializeApp({
     credential: cert({
@@ -16,7 +14,13 @@ function configuration() {
       privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
     }),
   })
-  return Number(fee)
+  return true
+}
+
+function configuration() {
+  const fee = process.env.ORDER_SHIPPING_FEE_CENTAVOS
+  if (!/^(0|[1-9]\d*)$/.test(fee ?? '') || !Number.isSafeInteger(Number(fee))) return null
+  return initializeOrderBackend() ? Number(fee) : null
 }
 
 function json(body, status = 200) {
@@ -96,7 +100,12 @@ export async function POST(request) {
       }
       transaction.create(orderRef, {
         customerId: identity.uid, contact, items: lines, subtotal, shippingFee, discount: 0, total,
-        currency: 'PHP', paymentMethod: 'cod', paymentStatus: 'unpaid', status: 'placed',
+        shippingAddress: { label: typeof input.shippingLabel === 'string' ? input.shippingLabel.trim().slice(0, 40) : '',
+          firstName: contact.firstName, lastName: contact.lastName, phone: contact.phone,
+          province: contact.province, city: contact.city, barangay: contact.barangay,
+          street: contact.street, postalCode: contact.postalCode },
+        customerNameNormalized: `${contact.firstName} ${contact.lastName}`.toLowerCase(),
+        currency: 'PHP', paymentMethod: 'cod', paymentStatus: 'unpaid', simulated: true, status: 'pending',
         createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       })
     })

@@ -1,6 +1,6 @@
-export function Avatar({ children }) {
+export function Avatar({ children, className = '' }) {
   return (
-    <span data-slot="avatar" aria-hidden="true" className="relative flex size-9 shrink-0 overflow-hidden rounded-full border border-field-border">
+    <span data-slot="avatar" aria-hidden="true" className={`relative flex size-9 shrink-0 overflow-hidden rounded-full border border-field-border ${className}`}>
       {children}
     </span>
   )

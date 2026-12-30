@@ -23,6 +23,7 @@ function publicUser(firebaseUser, role = 'customer') {
     uid: firebaseUser.uid,
     email: firebaseUser.email,
     displayName: firebaseUser.displayName,
+    photoURL: firebaseUser.photoURL,
     role,
   }
 }
@@ -92,6 +93,7 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     loading,
+    syncDisplayName: (displayName) => setUser((current) => current ? { ...current, displayName } : current),
     items: user && !loading ? items : [],
     cartEntries: user && !loading ? cartEntries : [],
     cartResolving: user && !loading ? resolving : false,

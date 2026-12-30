@@ -107,8 +107,10 @@ sentence-case headings, subtle separators and visible field-level errors.
 Keep the navbar/footer and storefront container consistent across steps.
 
 Checkout collects email, phone, first/last name, province, city, barangay,
-street, four-digit Philippine postal code, and Cash on Delivery. There is no
-external address data provider, discount system or alternate payment gateway.
+street, four-digit Philippine postal code, and simulated Cash on Delivery.
+No actual payment is processed; Stripe, PayPal, GCash, Maya and other payment
+APIs are explicitly excluded. There is no external address data provider,
+discount system or alternate payment gateway.
 Shipping must be configured as the integer-centavo server environment variable
 `ORDER_SHIPPING_FEE_CENTAVOS` (zero is accepted only when explicitly configured);
 the checkout endpoint reports unavailable and blocks Place Order otherwise.
@@ -123,24 +125,80 @@ order in one Admin SDK Firestore transaction. Monetary fields are integer PHP
 centavos. If the quoted cart price differs from the current product price,
 checkout rejects the order instead of silently charging a different amount.
 Order documents in `orders/{orderId}` contain customerId, contact,
+shippingAddress (immutable recipient/address snapshot), customerNameNormalized,
 immutable item snapshots (productId, SKU, title, author, volume, edition,
 imageUrl, quantity, unitPrice, lineTotal), subtotal, shippingFee, discount
 (currently zero), total, currency, paymentMethod (`cod`), paymentStatus
-(`unpaid`), fulfillment `status` (`placed`), and server createdAt/updatedAt.
+(`unpaid`), `simulated: true`, fulfillment `status` (`pending`), and server
+createdAt/updatedAt. Preexisting `placed` orders are treated as legacy pending.
 The order ID derives from customer UID and a persisted random submission key;
 transaction retries and repeat requests return the same order without a second
 stock decrement. Cart data clears only after success and survives failures.
 
 Firestore rules permit order reads by owner or admin and deny all browser
-writes; deploy the updated rules before enabling the Vercel order endpoint,
-only after approval. Confirmation reads the committed order
-by ID, survives refresh, and shows loading, denied, and missing states without
-faking payment or fulfillment. The account order-history list is not connected
-yet. Checkout form, Place Order and confirmation are intentionally mostly
+writes. The updated rules and composite indexes were deployed to
+`benko-4e0f0` after approval; allow indexes to finish building before using
+filtered order queries. Confirmation reads the committed
+order by ID, survives refresh, and shows loading, denied, and missing states
+without faking payment or fulfillment. Checkout form, Place Order and
+confirmation are intentionally mostly
 static; quantity/action press feedback uses short reduced-motion-safe CSS.
 Unavailable cart entries remain visible for removal. A hosted Vercel backend,
 configured fee and deployed rules are required before live placement can work;
 local Vite preview alone does not host `/api/orders`.
+
+## Customer account and addresses
+
+`/account` redirects to protected `/account/profile`; `/account/addresses`,
+`/account/orders`, and `/account/orders/:orderId` also require authentication.
+The settings shell uses a compact navigation sidebar and responsive content
+column. Profile fields live in the existing `profiles/{uid}` document:
+`displayName`, `firstName`, `lastName`, `phone`, optional `defaultAddressId`,
+and server timestamps. Email stays read-only because Firebase Auth email
+changes need separate verification; the avatar uses the existing Auth photo or
+initials. Saving a name also updates the Auth displayName/navbar. Wishlist and
+Security are visibly unavailable, not clickable.
+
+Addresses live in `profiles/{uid}/addresses/{addressId}` and include a label,
+recipient names/phone, province, city, barangay, street, postalCode and server
+timestamps. The single `profiles/{uid}.defaultAddressId` pointer is the sole
+source of truth for default status: no duplicate booleans across address docs.
+The first address becomes default; deleting a default clears the pointer.
+Checkout preloads profile details and the default saved address, allows
+selecting another or entering a new one, and optionally saves a new address.
+The order's shippingAddress snapshot never changes when a saved address is
+edited or deleted. No address-provider API is required. Owner-scoped Firestore
+rules restrict profile and address reads/writes and disallow privilege fields.
+
+## Order operations and history
+
+`/admin/orders` and `/admin/orders/:orderId` are protected by the existing
+admin claim. Four cards use Firestore aggregate counts (total, pending,
+processing, completed). The 10-row order table queries a page at a time;
+status filters, date ordering, and full-ID/customer-prefix search require the
+composite indexes in `firestore.indexes.json`. Customer `/account/orders`
+queries only owned orders (10 per page); the details route reuses the receipt
+layout and immutable address/product snapshots. Order reads remain owner/admin
+only. Neither browser role may write order records.
+
+The trusted `/api/orders/:orderId/status` endpoint verifies the admin ID token
+and enforces pending → processing → shipped → delivered → completed, with
+pending or processing → cancelled. Identical repeated requests are idempotent.
+Cancellation keeps the order, records `cancelledAt`, and restores inventory
+exactly once in the same transaction as the status update. `paymentStatus`
+stays separate; no refund or payment API exists. Status colors appear only
+as meaningful badges, not decorative statistic numbers. Keep actions modest,
+accessible, and reduced-motion friendly.
+Admin status changes require the server credentials, but not a configured
+shipping fee; the fee gates only creation of new orders.
+
+**Deployment status:** Firestore rules and indexes were deployed to
+`benko-4e0f0` after approval. The Vercel backend still needs its server-only
+Firebase credentials and the explicit shipping fee; app deployment and live
+order creation require separate verification. Without these, Place Order
+remains disabled and order management may return configuration or index
+errors. Legacy `placed` orders can be managed but lack new
+shippingAddress/name-search fields; use their original contact snapshot.
 
 ## Admin workspace
 

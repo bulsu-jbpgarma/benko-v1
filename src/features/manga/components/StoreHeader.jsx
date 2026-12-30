@@ -218,8 +218,10 @@ export default function StoreHeader({ itemCount, onOpenCart, onOpenSearch, openS
                   <Avatar><AvatarFallback><span aria-hidden="true" className="text-xs font-bold">{displayInitials}</span></AvatarFallback></Avatar>
                   <span className="hidden max-w-24 truncate sm:inline lg:max-w-36" title={displayName}>{displayName}</span>
               </summary>
-               <div className="absolute end-0 z-10 mt-1 w-36 rounded-sm border border-border bg-surface p-1 shadow-lg">
-                 <Link to="/account" className={profileLinkClass}>My Account</Link>
+               <div className="absolute end-0 z-10 mt-1 w-48 rounded-sm border border-border bg-surface p-1 shadow-lg">
+                  <Link to="/account/profile" className={profileLinkClass}>My account</Link>
+                  <Link to="/account/addresses" className={profileLinkClass}>Shipping addresses</Link>
+                  <Link to="/account/orders" className={profileLinkClass}>My orders</Link>
                  {user.role === 'admin' && <Link to="/admin" className={profileLinkClass}>Admin dashboard</Link>}
                  <button type="button" className={profileLinkClass} onClick={signOut}>Logout</button>
               </div>
@@ -228,7 +230,7 @@ export default function StoreHeader({ itemCount, onOpenCart, onOpenSearch, openS
              <Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar>
              <span className="max-w-16 truncate sm:max-w-24">Sign In</span>
            </Link>}
-          <button type="button" aria-haspopup={user ? 'dialog' : undefined} aria-label={`Shopping cart: ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`} onClick={onOpenCart}
+           <button type="button" aria-label={`Shopping cart: ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`} onClick={onOpenCart}
             className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted hover:bg-field hover:text-foreground"><StoreIcon name="bag" />
             <span className="absolute end-0 top-1 min-w-4 rounded-full bg-action px-1 text-center text-[10px] leading-4 text-foreground tabular-nums">{itemCount}</span>
           </button>

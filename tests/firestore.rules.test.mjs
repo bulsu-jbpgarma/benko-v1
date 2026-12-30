@@ -88,6 +88,29 @@ test('orders are readable only by their owner or admin, and browser writes are d
   await assertFails(setDoc(doc(adminDb(), 'orders', 'admin-new'), { customerId: 'customer' }))
 })
 
+test('profiles and saved addresses are owner-only and cannot carry admin roles', async () => {
+  const profile = doc(customerDb(), 'profiles', 'customer')
+  await assertSucceeds(setDoc(profile, {
+    displayName: 'Benko Reader', firstName: 'Benko', lastName: 'Reader', phone: '09171234567',
+    defaultAddressId: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }))
+  await assertFails(updateDoc(profile, { role: 'admin', updatedAt: serverTimestamp() }))
+  await assertFails(getDoc(doc(env.authenticatedContext('other').firestore(), 'profiles', 'customer')))
+  const address = doc(customerDb(), 'profiles', 'customer', 'addresses', 'home')
+  await assertSucceeds(setDoc(address, {
+    label: 'Home', firstName: 'Benko', lastName: 'Reader', phone: '09171234567',
+    province: 'Cebu', city: 'Cebu City', barangay: 'Lahug', street: 'Sample Street',
+    postalCode: '6000', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }))
+  await assertFails(getDoc(doc(env.authenticatedContext('other').firestore(), 'profiles', 'customer', 'addresses', 'home')))
+  await assertFails(setDoc(doc(env.authenticatedContext('other').firestore(), 'profiles', 'customer', 'addresses', 'work'), {
+    label: 'Work', firstName: 'Other', lastName: 'User', phone: '09171234567',
+    province: 'Cebu', city: 'Cebu City', barangay: 'Lahug', street: 'Sample Street',
+    postalCode: '6000', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }))
+  await assertFails(updateDoc(address, { role: 'admin', updatedAt: serverTimestamp() }))
+})
+
 test('admin creation requires an atomic SKU reservation and validates fields', async () => {
   await assertFails(setDoc(doc(adminDb(), 'products', 'unreserved'), product()))
   await assertFails(setDoc(doc(adminDb(), 'productSkus', 'BENKO-999'), { productId: 'missing' }))
