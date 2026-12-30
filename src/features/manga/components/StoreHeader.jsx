@@ -127,7 +127,7 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
   const [query, setQuery] = useState('')
   const headerRef = useRef(null)
   const searchButtonRef = useRef(null)
-  const { user, signOut } = useAuth()
+  const { user, loading, signOut } = useAuth()
   const navigate = useNavigate()
   const displayName = user?.displayName || user?.username || user?.email?.split('@')[0] || 'Account'
   const displayInitials = initials(displayName)
@@ -207,7 +207,11 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
           <button ref={searchButtonRef} type="button" aria-label="Search products" onClick={() => setSearchOpen(true)}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted hover:bg-field hover:text-foreground"><StoreIcon name="search" /></button>
-          {user ? (
+          {loading ? (
+            <span aria-label="Loading account" aria-busy="true" className="grid size-11 place-items-center rounded-md text-muted">
+              <Avatar><AvatarFallback><span aria-hidden="true" className="text-xs font-bold">…</span></AvatarFallback></Avatar>
+            </span>
+          ) : user ? (
             <details className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}>
               <summary className={`${profileClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`} title={displayName}>
                   <Avatar><AvatarFallback><span aria-hidden="true" className="text-xs font-bold">{displayInitials}</span></AvatarFallback></Avatar>
@@ -219,7 +223,10 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
                  <button type="button" className={profileLinkClass} onClick={signOut}>Logout</button>
               </div>
             </details>
-          ) : <Link to="/sign-in" aria-label="Sign in" className={profileClass}><Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar></Link>}
+           ) : <Link to="/sign-in" aria-label="Sign in" className={`${profileClass} px-2 text-foreground transition-colors hover:text-link`}>
+             <Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar>
+             <span className="max-w-16 truncate sm:max-w-24">Sign In</span>
+           </Link>}
           <button type="button" aria-haspopup={user ? 'dialog' : undefined} aria-label={`Shopping cart: ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`} onClick={onOpenCart}
             className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted hover:bg-field hover:text-foreground"><StoreIcon name="bag" />
             <span className="absolute end-0 top-1 min-w-4 rounded-full bg-action px-1 text-center text-[10px] leading-4 text-foreground tabular-nums">{itemCount}</span>
