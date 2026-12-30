@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Avatar, AvatarFallback } from '../components/ui/Avatar.jsx'
 import { useAuth } from '../features/auth/context/useAuth.js'
 import { localAdminBypass } from '../features/auth/devAdminBypass.js'
@@ -10,10 +10,12 @@ const navItems = [
   { to: '/admin', label: 'Overview', number: '01', end: true },
   { to: '/admin/products', label: 'Products', number: '02', end: false },
 ]
+const futureItems = ['Inventory', 'Orders', 'Customers', 'Settings']
 
 export default function AdminLayout() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const menuButton = useRef(null)
@@ -87,8 +89,8 @@ export default function AdminLayout() {
           </button>
         </div>
 
-        <nav aria-label="Admin sections" className="flex-1 space-y-1 p-3">
-          <p className={`px-3 py-3 text-[.6875rem] font-bold tracking-[.18em] text-muted uppercase ${labelClass}`}>Workspace</p>
+        <nav aria-label="Admin sections" className="flex-1 space-y-1 overflow-y-auto p-3">
+          <div className={`px-3 py-3 ${labelClass}`}><p className="font-display text-lg font-bold uppercase">Admin Workspace</p><p className="mt-0.5 text-[.6875rem] tracking-[.18em] text-muted uppercase">Management</p></div>
           {navItems.map(({ to, label, number, end }) => (
             <NavLink key={to} to={to} end={end} onClick={closeMobile} title={collapsed ? label : undefined}
               className={({ isActive }) => `${navItemClass} ${isActive ? 'bg-field text-foreground' : 'text-muted'} ${collapsed ? 'lg:justify-center lg:px-1' : ''}`}>
@@ -100,6 +102,10 @@ export default function AdminLayout() {
               )}
             </NavLink>
           ))}
+          <p className={`px-3 pb-2 pt-5 text-[.6875rem] font-bold tracking-[.18em] text-muted uppercase ${labelClass}`}>Coming later</p>
+          {futureItems.map((label) => <span key={label} title={`${label} unavailable`} className={`${navItemClass} cursor-not-allowed text-muted/50 ${collapsed ? 'lg:justify-center lg:px-1' : ''}`}>
+            <span aria-hidden="true" className="w-6 text-center text-xs">—</span><span className={labelClass}>{label}<span className="ms-2 text-[.625rem] uppercase">Soon</span></span>
+          </span>)}
           <div className="my-4 border-t border-border" />
           <Link to="/" onClick={closeMobile} title={collapsed ? 'View storefront' : undefined}
             className={`${navItemClass} text-muted ${collapsed ? 'lg:justify-center lg:px-1' : ''}`}>
@@ -132,7 +138,7 @@ export default function AdminLayout() {
             className="grid size-11 shrink-0 place-items-center rounded-sm border border-border text-muted hover:text-foreground lg:hidden">
             <StoreIcon name="menu" />
           </button>
-          <span className="font-display text-lg font-bold tracking-[.12em] uppercase">BENKO <span className="text-accent">/</span> Admin</span>
+          <div className="min-w-0"><p className="font-display text-lg font-bold tracking-[.12em] uppercase">BENKO <span className="text-accent">/</span> Admin</p><p className="truncate text-xs text-muted">{location.pathname === '/admin' ? 'Overview' : location.pathname.split('/').at(-1)}</p></div>
           <span className="ms-auto hidden max-w-48 truncate text-sm text-muted sm:block" title={user?.email}>{user?.email}</span>
         </header>
         {localAdminBypass && (
