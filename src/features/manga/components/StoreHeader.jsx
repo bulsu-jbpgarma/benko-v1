@@ -29,7 +29,10 @@ function SearchModal({ open, query, onQueryChange, manga, onClose, onSelect }) {
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const previousFocus = useRef(null)
+  const closeTimer = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [mounted, setMounted] = useState(open)
+  const [closing, setClosing] = useState(false)
   const normalizedQuery = query.trim().toLowerCase()
   const results = normalizedQuery
     ? manga.filter((item) => [item.title, ...(item.authors ?? []), ...(item.genres ?? [])]
@@ -37,11 +40,33 @@ function SearchModal({ open, query, onQueryChange, manga, onClose, onSelect }) {
     : manga.slice(0, 8)
 
   useEffect(() => {
-    if (!open) return
-    previousFocus.current = document.activeElement
-    inputRef.current?.focus()
-    return () => previousFocus.current?.focus?.()
+    if (open) {
+      window.clearTimeout(closeTimer.current)
+      setMounted(true)
+      setClosing(false)
+      previousFocus.current = document.activeElement
+      document.body.style.overflow = 'hidden'
+      const frame = window.requestAnimationFrame(() => inputRef.current?.focus())
+      return () => window.cancelAnimationFrame(frame)
+    }
+    if (!mounted) return
+    setClosing(true)
+    document.body.style.removeProperty('overflow')
+    closeTimer.current = window.setTimeout(() => {
+      setMounted(false)
+      setClosing(false)
+    }, 220)
+    return () => window.clearTimeout(closeTimer.current)
   }, [open])
+
+  useEffect(() => () => {
+    window.clearTimeout(closeTimer.current)
+    document.body.style.removeProperty('overflow')
+  }, [])
+
+  useEffect(() => {
+    if (!mounted) previousFocus.current?.focus?.()
+  }, [mounted])
 
   useEffect(() => {
     if (!open) return
@@ -76,27 +101,26 @@ function SearchModal({ open, query, onQueryChange, manga, onClose, onSelect }) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [activeIndex, onClose, onSelect, open, results])
 
-  if (!open) return null
+  if (!mounted) return null
 
   return (
-    <div className="fixed inset-0 z-50 bg-background/80 px-4 pt-20 backdrop-blur-sm" onMouseDown={(event) => {
+    <div className={`fixed inset-0 z-50 bg-background/75 px-4 pt-20 backdrop-blur-sm transition-opacity duration-200 ease-out motion-reduce:transition-none ${closing ? 'opacity-0' : 'opacity-100'}`} onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose()
     }}>
       <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="search-heading"
-        className="mx-auto w-full max-w-2xl overflow-hidden rounded-sm border border-border bg-surface shadow-2xl">
+        className={`mx-auto w-full max-w-[40rem] overflow-hidden rounded-lg border border-border bg-surface shadow-2xl transition-[opacity,transform] duration-[220ms] ease-out motion-reduce:transition-none ${closing ? 'translate-y-[-12px] scale-[.97] opacity-0' : 'translate-y-0 scale-100 opacity-100'}`}>
         <div className="flex items-center gap-3 border-b border-border px-4">
           <StoreIcon name="search" className="size-5 shrink-0 text-muted" />
           <label htmlFor="modal-product-search" className="sr-only">Search manga titles</label>
           <input ref={inputRef} id="modal-product-search" type="search" value={query} maxLength={200}
             onChange={(event) => { setActiveIndex(0); onQueryChange(event.target.value) }} placeholder="Search manga…"
             className="min-h-14 min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-muted" />
-          <kbd className="hidden rounded-sm border border-border px-1.5 py-0.5 text-xs text-muted sm:inline">ESC</kbd>
-          <button type="button" aria-label="Close search" onClick={onClose}
+           <button type="button" aria-label="Close search" onClick={onClose}
             className="grid size-11 shrink-0 place-items-center rounded-sm text-muted hover:bg-field hover:text-foreground">
             <StoreIcon name="close" />
           </button>
         </div>
-        <div className="max-h-[min(60vh,32rem)] overflow-y-auto p-2">
+        <div className="search-results-scroll max-h-[min(60vh,32rem)] overflow-y-auto p-2">
           <h2 id="search-heading" className="sr-only">Search results</h2>
           {results.length ? (
             <ul role="listbox" aria-label="Manga search results">
@@ -210,7 +234,7 @@ export default function StoreHeader({ itemCount, onOpenCart, onOpenSearch, openS
         </nav>
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
           <button ref={searchButtonRef} type="button" aria-label="Search products" onClick={() => onOpenSearch ? onOpenSearch() : setSearchOpen(true)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted hover:bg-field hover:text-foreground"><StoreIcon name="search" /></button>
+             className="motion-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted transition-colors hover:text-foreground"><StoreIcon name="search" /></button>
           {loading ? (
             <span aria-label="Loading account" aria-busy="true" className="grid size-11 place-items-center rounded-md text-muted">
               <Avatar><AvatarFallback><span aria-hidden="true" className="text-xs font-bold">…</span></AvatarFallback></Avatar>

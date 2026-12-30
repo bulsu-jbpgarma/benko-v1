@@ -155,6 +155,18 @@ Unavailable cart entries remain visible for removal. A hosted Vercel backend,
 configured fee and deployed rules are required before live placement can work;
 local Vite preview alone does not host `/api/orders`.
 
+### Search modal
+
+The storefront search remains a magnifying-glass navbar trigger and uses a
+compact Command Dialog pattern: a centered charcoal panel capped at 40rem,
+fixed input, compact product rows, internally scrolling results, and a subtle
+dark scrollbar. It preserves keyboard search, arrow navigation, Enter,
+Escape, outside-click dismissal, focus restoration, and background scroll
+locking. The occasional modal uses a 220ms ease-out opacity/transform
+transition (fade, 0.97 → 1 scale, and -12px → 0 vertical translation), with
+the exit completing before unmount and reduced-motion support. No shortcut
+badge or decorative footer is shown.
+
 ### Minor Change Policy
 
 For minor UI and styling changes:
