@@ -73,15 +73,18 @@ export async function getActiveProductPage({ search = '', genre = '', page = 1 }
   const constraints = [where('status', '==', 'active')]
   if (genre) constraints.push(where('genres', 'array-contains', genre.trim().toLowerCase()))
   const field = text ? 'titleNormalized' : 'createdAt'
-  constraints.push(orderBy(field, text ? 'asc' : 'desc'))
+  const orderedConstraints = [...constraints, orderBy(field, text ? 'asc' : 'desc')]
   if (text) {
     const prefix = normalizeTitle(text)
-    constraints.push(startAt(prefix), endAt(`${prefix}\uf8ff`))
+    orderedConstraints.push(startAt(prefix), endAt(`${prefix}\uf8ff`))
   }
-  const base = query(products, ...constraints)
+  const base = query(products, ...orderedConstraints)
+  const countQuery = query(products, ...constraints, ...(text
+    ? [where(field, '>=', normalizeTitle(text)), where(field, '<=', `${normalizeTitle(text)}\uf8ff`)]
+    : []))
   const [snapshot, totalSnapshot] = await Promise.all([
     getDocs(query(base, limit(productPageSize * page))),
-    getCountFromServer(base),
+    getCountFromServer(countQuery),
   ])
   const items = snapshot.docs.slice((page - 1) * productPageSize).map((item) => ({ id: item.id, ...item.data() }))
   const total = totalSnapshot.data().count
