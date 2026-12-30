@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import Skeleton from '../../../components/ui/Skeleton.jsx'
 import ProductCover, { CoverBackdrop } from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
+import formatPrice from '../formatPrice.js'
+import { getProduct } from '../products.js'
 
 const motionPreference = '(prefers-reduced-motion: reduce)'
 const rotationDelay = 4000
@@ -13,6 +15,7 @@ export default function FeaturedCarousel({ products, loading }) {
   const [focused, setFocused] = useState(false)
   const slideCount = products.length
   const product = products[active]
+  const featuredProduct = product ? getProduct(product.id) : undefined
   const playing = !reducedMotion && !focused && slideCount > 1
 
   useEffect(() => {
@@ -95,13 +98,31 @@ export default function FeaturedCarousel({ products, loading }) {
             </a>}
           </div>
         </div>
-        <div className="relative isolate h-[clamp(23rem,112vw,35rem)] overflow-hidden sm:h-auto">
+        <div className="relative isolate h-[clamp(23rem,112vw,35rem)] overflow-visible sm:h-auto">
           {(loading || product) && (
             <div className={`absolute inset-x-3 top-3 grid place-items-center [container-type:size] ${loading || slideCount > 1 ? 'bottom-11' : 'bottom-3'}`}>
-              <div className="aspect-[2/3] w-[min(100cqw,66.6667cqh)]">
+              <div className="relative aspect-[2/3] w-[min(100cqw,66.6667cqh)]">
                 {loading
                   ? <Skeleton className="size-full" />
-                  : <ProductCover key={product.id} manga={product} size={512} className="size-full" />}
+                  : (
+                    <>
+                      <ProductCover key={product.id} manga={product} size={512} className="size-full" />
+                      {featuredProduct && (
+                        <div
+                          aria-label={`${featuredProduct.demo ? 'Sample price' : 'Price'} ${formatPrice(featuredProduct.price)}`}
+                            className="absolute right-[clamp(-14px,-3cqw,-8px)] bottom-0 z-20 isolate
+                            w-[clamp(7rem,39cqw,11.5rem)] bg-action px-[clamp(.75rem,3cqw,1rem)] py-[clamp(.5rem,2cqw,.625rem)]
+                            text-center font-display text-[clamp(1.5rem,6.5cqw,2rem)] leading-none font-bold text-white
+                            drop-shadow-[0_3px_4px_rgb(0_0_0_/_0.35)] [clip-path:polygon(10px_0,100%_0,100%_100%,10px_100%,0_50%)]
+                            before:absolute before:-left-3 before:-top-1 before:-z-10 before:size-6 before:bg-action-hover
+                            before:[clip-path:polygon(100%_0,100%_100%,0_100%)]"
+                        >
+                          {formatPrice(featuredProduct.price)}
+                          {featuredProduct.demo && <span className="mt-1 block font-sans text-[.6rem] font-bold tracking-[.08em] uppercase">Sample price</span>}
+                        </div>
+                      )}
+                    </>
+                  )}
               </div>
             </div>
           )}
