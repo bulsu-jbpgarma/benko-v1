@@ -111,6 +111,23 @@ test('profiles and saved addresses are owner-only and cannot carry admin roles',
   await assertFails(updateDoc(address, { role: 'admin', updatedAt: serverTimestamp() }))
 })
 
+test('wishlist entries belong only to their owner and only active products can be saved', async () => {
+  await createProduct(adminDb(), 'active')
+  await createProduct(adminDb(), 'draft', 'BENKO-002', { status: 'draft' })
+  const saved = doc(customerDb(), 'profiles', 'customer', 'wishlist', 'active')
+  await assertSucceeds(setDoc(saved, { createdAt: serverTimestamp() }))
+  await assertSucceeds(getDocs(collection(customerDb(), 'profiles', 'customer', 'wishlist')))
+  const other = env.authenticatedContext('other').firestore()
+  await assertFails(getDoc(doc(other, 'profiles', 'customer', 'wishlist', 'active')))
+  await assertFails(getDocs(collection(other, 'profiles', 'customer', 'wishlist')))
+  await assertFails(setDoc(doc(other, 'profiles', 'customer', 'wishlist', 'active'), { createdAt: serverTimestamp() }))
+  await assertFails(deleteDoc(doc(other, 'profiles', 'customer', 'wishlist', 'active')))
+  await assertFails(setDoc(doc(customerDb(), 'profiles', 'customer', 'wishlist', 'draft'), { createdAt: serverTimestamp() }))
+  await assertFails(setDoc(doc(customerDb(), 'profiles', 'customer', 'wishlist', 'missing'), { createdAt: serverTimestamp() }))
+  await assertFails(updateDoc(saved, { role: 'admin' }))
+  await assertSucceeds(deleteDoc(saved))
+})
+
 test('admin creation requires an atomic SKU reservation and validates fields', async () => {
   await assertFails(setDoc(doc(adminDb(), 'products', 'unreserved'), product()))
   await assertFails(setDoc(doc(adminDb(), 'productSkus', 'BENKO-999'), { productId: 'missing' }))

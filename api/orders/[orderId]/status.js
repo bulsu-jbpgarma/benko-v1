@@ -2,6 +2,7 @@ import { getAuth } from 'firebase-admin/auth'
 import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { initializeOrderBackend } from '../index.js'
 import { orderTransition, validOrderStatus } from '../statusTransitions.js'
+import { readLimitedJson } from '../orderValidation.js'
 
 export const config = { runtime: 'nodejs' }
 
@@ -11,8 +12,10 @@ export async function POST(request) {
   const identity = token ? await getAuth().verifyIdToken(token, true).catch(() => null) : null
   if (identity?.admin !== true) return Response.json({ error: 'Admin access required.' }, { status: 403 })
   const orderId = new URL(request.url).pathname.match(/^\/api\/orders\/([0-9a-f]{32})\/status$/)?.[1]
+  if (Number(request.headers.get('content-length')) > 1024) return Response.json({ error: 'Request is too large.' }, { status: 413 })
   let body
-  try { body = await request.json() } catch { return Response.json({ error: 'Invalid request.' }, { status: 400 }) }
+  try { body = await readLimitedJson(request, 1024) }
+  catch (error) { return Response.json({ error: error instanceof RangeError ? 'Request is too large.' : 'Invalid request.' }, { status: error instanceof RangeError ? 413 : 400 }) }
   if (!orderId || !validOrderStatus(body?.status)) {
     return Response.json({ error: 'Invalid order or status.' }, { status: 400 })
   }

@@ -1,21 +1,21 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import Toaster from './components/ui/Sonner.jsx'
-import AuthForm from './features/auth/components/AuthForm.jsx'
 import AdminRoute from './features/auth/components/AdminRoute.jsx'
 import ProtectedRoute from './features/auth/components/ProtectedRoute.jsx'
 import { AuthProvider } from './features/auth/context/AuthContext.jsx'
-import AccountSettingsLayout from './features/auth/components/AccountSettingsLayout.jsx'
-import ProfilePage from './features/auth/pages/ProfilePage.jsx'
-import AddressesPage from './features/auth/pages/AddressesPage.jsx'
-import CustomerOrdersPage from './features/orders/pages/CustomerOrdersPage.jsx'
 import HomePage from './features/manga/pages/HomePage.jsx'
-import ProductDetailsPage from './features/manga/pages/ProductDetailsPage.jsx'
 import NotFoundPage from './features/manga/pages/NotFoundPage.jsx'
-import CartPage from './features/cart/pages/CartPage.jsx'
-import CheckoutPage from './features/orders/pages/CheckoutPage.jsx'
-import OrderConfirmationPage from './features/orders/pages/OrderConfirmationPage.jsx'
 
+const AuthForm = lazy(() => import('./features/auth/components/AuthForm.jsx'))
+const AccountSettingsLayout = lazy(() => import('./features/auth/components/AccountSettingsLayout.jsx'))
+const ProfilePage = lazy(() => import('./features/auth/pages/ProfilePage.jsx'))
+const AddressesPage = lazy(() => import('./features/auth/pages/AddressesPage.jsx'))
+const CustomerOrdersPage = lazy(() => import('./features/orders/pages/CustomerOrdersPage.jsx'))
+const ProductDetailsPage = lazy(() => import('./features/manga/pages/ProductDetailsPage.jsx'))
+const CartPage = lazy(() => import('./features/cart/pages/CartPage.jsx'))
+const CheckoutPage = lazy(() => import('./features/orders/pages/CheckoutPage.jsx'))
+const OrderConfirmationPage = lazy(() => import('./features/orders/pages/OrderConfirmationPage.jsx'))
 const AdminLayout = lazy(() => import('./layouts/AdminLayout.jsx'))
 const OverviewPage = lazy(() => import('./features/admin/pages/OverviewPage.jsx'))
 const ProductsPage = lazy(() => import('./features/admin/pages/ProductsPage.jsx'))
@@ -23,6 +23,7 @@ const ProductEditorPage = lazy(() => import('./features/admin/pages/ProductEdito
 const ProductViewPage = lazy(() => import('./features/admin/pages/ProductViewPage.jsx'))
 const OrdersPage = lazy(() => import('./features/admin/pages/OrdersPage.jsx'))
 const OrderDetailsPage = lazy(() => import('./features/admin/pages/OrderDetailsPage.jsx'))
+const WishlistPage = lazy(() => import('./features/auth/pages/WishlistPage.jsx'))
 
 const legacyRoutes = { '#home': '/', '#sign-in': '/sign-in', '#sign-up': '/sign-up' }
 
@@ -67,7 +68,7 @@ export default function App() {
         <Toaster id="storefront" />
         <LegacyHashRedirect />
         <ScrollToTop />
-        <Routes>
+        <Suspense fallback={<main role="status" className="store-container py-8 text-muted">Loading page…</main>}><Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/products/:id" element={<ProductDetailsPage />} />
           <Route path="/sign-in" element={<AuthForm signingUp={false} />} />
@@ -76,7 +77,8 @@ export default function App() {
             <Route index element={<Navigate to="/account/profile" replace />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="addresses" element={<AddressesPage />} />
-            <Route path="orders" element={<CustomerOrdersPage />} />
+             <Route path="orders" element={<CustomerOrdersPage />} />
+             <Route path="wishlist" element={<Suspense fallback={<p role="status">Loading wishlist…</p>}><WishlistPage /></Suspense>} />
           </Route>
           <Route path="/account/orders/:orderId" element={<ProtectedRoute><OrderConfirmationPage history /></ProtectedRoute>} />
           <Route path="/cart" element={<CartPage />} />
@@ -94,7 +96,7 @@ export default function App() {
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        </Routes></Suspense>
       </AuthProvider>
     </BrowserRouter>
   )

@@ -96,12 +96,14 @@ export default function CheckoutPage() {
     setError('')
     let requestId
     try {
-      requestId = sessionStorage.getItem('benko-order-request') || crypto.randomUUID()
-      sessionStorage.setItem('benko-order-request', requestId)
-      const orderId = await placeOrder({
-        requestId, items: cartEntries.map(({ id, quantity, product }) => ({ id, quantity, unitPrice: product.price })),
-        contact, shippingLabel: activeAddress?.label || addressLabel, paymentMethod: 'cod',
-      })
+      const orderInput = { items: cartEntries.map(({ id, quantity, product }) => ({ id, quantity, unitPrice: product.price })),
+        contact, shippingLabel: activeAddress?.label || addressLabel, paymentMethod: 'cod' }
+      const fingerprint = JSON.stringify(orderInput)
+      const stored = sessionStorage.getItem('benko-order-request')
+      const previous = stored?.startsWith('{') ? JSON.parse(stored) : null
+      requestId = previous?.fingerprint === fingerprint ? previous.id : crypto.randomUUID()
+      sessionStorage.setItem('benko-order-request', JSON.stringify({ id: requestId, fingerprint }))
+      const orderId = await placeOrder({ requestId, ...orderInput })
       clearCart()
       sessionStorage.removeItem('benko-order-request')
       if (!activeAddress && saveNewAddress) {
@@ -161,7 +163,7 @@ export default function CheckoutPage() {
             {errors['address-label'] && <p role="alert" id="address-label-error" className="mt-1 text-sm text-link">{errors['address-label']}</p>}</div>}
           <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <h2 className="mb-4 text-xl font-semibold">Payment method</h2>
-            <label className="flex items-start gap-3 rounded-md border border-border bg-field p-4"><input type="radio" name="paymentMethod" value="cod" defaultChecked className="mt-1 accent-action" /><span><strong className="block font-medium">Cash on Delivery</strong><span className="text-sm text-muted">Pay when your order is delivered.</span></span></label>
+            <label className="flex items-start gap-3 rounded-md border border-border bg-field p-4"><input type="radio" name="paymentMethod" value="cod" defaultChecked className="mt-1 accent-action" /><span><strong className="block font-medium">Cash on Delivery (simulated)</strong><span className="text-sm text-muted">No payment or delivery takes place.</span></span></label>
             <p className="mt-3 text-sm text-muted">Demo checkout: no electronic payment is processed.</p>
           </section>
         </div>

@@ -246,9 +246,9 @@ export default function HomePage() {
           <CatalogShelf id="catalog" title="Explore Manga"
             items={matching} loading={catalog.loading} error={catalog.error} retry={catalog.retry}
             empty={emptyMessage} filtered={searching || Boolean(genre)}
-            pagination={<div className={searching ? 'invisible' : undefined}>
-              <CatalogPagination page={page} pageCount={(searching ? initial.pageCount : filteredPageCount) ?? initial.pageCount ?? 1}
-                disabled={searching || (!catalog.loading && matching.length === 0)} onPageChange={changePage} />
+             pagination={<div>
+               <CatalogPagination page={page} pageCount={filteredPageCount ?? 1}
+                 disabled={catalog.loading || (!catalog.loading && matching.length === 0)} onPageChange={changePage} />
             </div>}
             onClearSearch={searching ? () => { updateSearchInput(''); document.getElementById('catalog')?.focus() } : undefined}
             renderCard={renderCard}>

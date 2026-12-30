@@ -8,6 +8,11 @@ import { db } from './firestore.js'
 
 const products = collection(db, 'products')
 const inventoryStatuses = ['draft', 'active']
+const catalogCache = new Map()
+
+export function clearCatalogCache() {
+  catalogCache.clear()
+}
 
 function inventoryQuery(...constraints) {
   return query(products, where('status', 'in', inventoryStatuses), ...constraints)
@@ -29,6 +34,7 @@ export async function getInventoryStats() {
 }
 
 function notifyProductMutation() {
+  catalogCache.clear()
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('benko:products-changed'))
 }
 
@@ -70,6 +76,12 @@ export async function getProductPage(filters = {}, cursor = null) {
 
 export async function getActiveProductPage({ search = '', genre = '', page = 1 } = {}) {
   const text = search.trim()
+  const key = JSON.stringify([normalizeTitle(text), genre.trim().toLowerCase()])
+  if (!catalogCache.has(key)) {
+    if (catalogCache.size >= 20) catalogCache.delete(catalogCache.keys().next().value)
+    catalogCache.set(key, { pages: [], cursor: null, pending: Promise.resolve(), total: null })
+  }
+  const cache = catalogCache.get(key)
   const constraints = [where('status', '==', 'active')]
   if (genre) constraints.push(where('genres', 'array-contains', genre.trim().toLowerCase()))
   const field = text ? 'titleNormalized' : 'createdAt'
@@ -82,13 +94,21 @@ export async function getActiveProductPage({ search = '', genre = '', page = 1 }
   const countQuery = query(products, ...constraints, ...(text
     ? [where(field, '>=', normalizeTitle(text)), where(field, '<=', `${normalizeTitle(text)}\uf8ff`)]
     : []))
-  const [snapshot, totalSnapshot] = await Promise.all([
-    getDocs(query(base, limit(productPageSize * page))),
-    getCountFromServer(countQuery),
-  ])
-  const items = snapshot.docs.slice((page - 1) * productPageSize).map((item) => ({ id: item.id, ...item.data() }))
-  const total = totalSnapshot.data().count
-  return { items, pageCount: Math.max(1, Math.ceil(total / productPageSize)), total }
+  const work = cache.pending.then(async () => {
+    if (cache.total === null) cache.total = (await getCountFromServer(countQuery)).data().count
+    const pageCount = Math.max(1, Math.ceil(cache.total / productPageSize))
+    const target = Math.min(Math.max(1, page), pageCount)
+    while (cache.pages.length < target) {
+      const snapshot = await getDocs(query(base, ...(cache.cursor ? [startAfter(cache.cursor)] : []), limit(productPageSize)))
+      cache.pages.push(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })))
+      cache.cursor = snapshot.docs.at(-1) ?? cache.cursor
+    }
+    return { items: cache.pages[target - 1], pageCount, total: cache.total }
+  })
+  cache.pending = work.catch(() => {
+    if (catalogCache.get(key) === cache) catalogCache.delete(key)
+  })
+  return work
 }
 
 export async function getActiveProductById(id) {

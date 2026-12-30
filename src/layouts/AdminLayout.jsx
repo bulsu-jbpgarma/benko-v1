@@ -11,7 +11,6 @@ const navItems = [
   { to: '/admin/products', label: 'Products', number: '02', end: false, icon: 'bag' },
   { to: '/admin/orders', label: 'Orders', end: false, icon: 'arrow' },
 ]
-const futureItems = ['Inventory', 'Customers', 'Settings']
 
 export default function AdminLayout() {
   const { user, signOut } = useAuth()
@@ -103,10 +102,6 @@ export default function AdminLayout() {
               )}
             </NavLink>
           ))}
-          <p className={`px-3 pb-2 pt-5 text-[.6875rem] font-bold tracking-[.18em] text-muted uppercase ${labelClass}`}>Coming later</p>
-          {futureItems.map((label) => <span key={label} title={`${label} unavailable`} className={`${navItemClass} cursor-not-allowed text-muted/50 ${collapsed ? 'lg:justify-center lg:px-1' : ''}`}>
-            <span aria-hidden="true" className="w-6 text-center text-xs">—</span><span className={labelClass}>{label}<span className="ms-2 text-[.625rem] uppercase">Soon</span></span>
-          </span>)}
           <div className="my-4 border-t border-border" />
           <Link to="/" onClick={closeMobile} title={collapsed ? 'View storefront' : undefined}
             className={`${navItemClass} text-muted ${collapsed ? 'lg:justify-center lg:px-1' : ''}`}>

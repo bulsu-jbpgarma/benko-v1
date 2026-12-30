@@ -13,7 +13,8 @@ export default function FeaturedCarousel({ products, loading }) {
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(motionPreference).matches)
   const [focused, setFocused] = useState(false)
   const slideCount = products.length
-  const product = products[active]
+  const current = slideCount ? active % slideCount : 0
+  const product = products[current]
   const featuredProduct = product
   const playing = !reducedMotion && !focused && slideCount > 1
 
@@ -28,9 +29,9 @@ export default function FeaturedCarousel({ products, loading }) {
   useEffect(() => {
     if (!playing) return
 
-    const timer = window.setTimeout(() => setActive((active + 1) % slideCount), rotationDelay)
+    const timer = window.setTimeout(() => setActive((current + 1) % slideCount), rotationDelay)
     return () => window.clearTimeout(timer)
-  }, [active, playing, slideCount])
+  }, [current, playing, slideCount])
 
   return (
     <section
@@ -46,12 +47,12 @@ export default function FeaturedCarousel({ products, loading }) {
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {products.map((manga, index) => (
-          <CoverBackdrop key={manga.id} manga={manga} size={512} active={index === active} />
+          <CoverBackdrop key={manga.id} manga={manga} size={512} active={index === current} />
         ))}
         <div className="absolute inset-0 bg-linear-to-r from-background/95 via-background/85 to-background/60" />
       </div>
       <div aria-roledescription={product ? 'slide' : undefined} role="group"
-        aria-label={product ? `${active + 1} of ${slideCount}` : undefined}
+         aria-label={product ? `${current + 1} of ${slideCount}` : undefined}
         className="relative grid sm:min-h-[max(26rem,calc(100svh-var(--store-header-height,0px)-5rem))] sm:grid-cols-2">
         <div className="flex min-w-0 flex-col items-start justify-center px-5 py-8 sm:px-8 lg:pe-12 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))]">
           <p className="flex items-center gap-3 text-xs font-bold tracking-[.19em] text-link uppercase">
@@ -106,7 +107,7 @@ export default function FeaturedCarousel({ products, loading }) {
                   ? <Skeleton className="size-full" />
                   : (
                     <>
-                      <ProductCover key={product.id} manga={product} size={512} className="size-full" />
+                       <ProductCover key={product.id} manga={product} size={512} priority className="size-full" />
                       {featuredProduct && (
                         <div
                           aria-label={`${featuredProduct.demo ? 'Sample price' : 'Price'} ${formatPrice(featuredProduct.price)}`}
@@ -129,12 +130,12 @@ export default function FeaturedCarousel({ products, loading }) {
         {slideCount > 1 && (
           <div role="group" aria-label="Featured manga controls" className="absolute inset-x-0 bottom-0 translate-y-2 mx-auto flex w-fit items-center justify-center">
             <p aria-live={playing ? 'off' : 'polite'} aria-atomic="true" className="sr-only">
-              Slide {active + 1} of {slideCount}: {product.title}
+               Slide {current + 1} of {slideCount}: {product.title}
             </p>
             <div className="flex items-center justify-center">
               {products.map((manga, index) => (
                 <button key={manga.id} type="button" aria-label={`Slide ${index + 1}: ${manga.title}`}
-                  aria-current={index === active ? 'true' : undefined} onClick={() => setActive(index)}
+                   aria-current={index === current ? 'true' : undefined} onClick={() => setActive(index)}
                   className="group grid h-11 w-9 place-items-center rounded-sm focus-visible:outline-offset-[-3px]">
                   <span aria-hidden="true"
                     className="size-1.5 rounded-full bg-muted/70 transition-[width,height,background-color] duration-200

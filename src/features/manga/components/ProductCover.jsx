@@ -16,7 +16,7 @@ export function CoverBackdrop({ manga, size = 256, active = true }) {
   )
 }
 
-export default function ProductCover({ manga, size = 256, className = '' }) {
+export default function ProductCover({ manga, size = 256, className = '', priority = false }) {
   const [loadedSource, setLoadedSource] = useState(null)
   const [failedSource, setFailedSource] = useState(null)
   const src = getSavedCoverProxyUrl(manga?.imageUrl, size) || manga?.imageUrl || getCoverProxyUrl(manga, size)
@@ -31,7 +31,8 @@ export default function ProductCover({ manga, size = 256, className = '' }) {
           alt=""
           width={size}
           height={size * 1.5}
-          loading="lazy"
+           loading={priority ? 'eager' : 'lazy'}
+           fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           onLoad={() => setLoadedSource(src)}
           onError={() => setFailedSource(src)}

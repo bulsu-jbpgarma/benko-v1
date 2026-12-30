@@ -4,7 +4,7 @@ import { useAuth } from '../context/useAuth.js'
 import StoreHeader from '../../manga/components/StoreHeader.jsx'
 import Footer from '../../manga/components/Footer.jsx'
 
-const links = [['/account/profile', 'Profile'], ['/account/addresses', 'Shipping addresses'], ['/account/orders', 'My orders']]
+const links = [['/account/profile', 'Profile'], ['/account/addresses', 'Shipping addresses'], ['/account/orders', 'My orders'], ['/account/wishlist', 'Wishlist']]
 
 export default function AccountSettingsLayout() {
   const { signOut, itemCount } = useAuth()
@@ -18,8 +18,6 @@ export default function AccountSettingsLayout() {
         <nav aria-label="Account settings" className="flex h-fit flex-wrap gap-1 rounded-xl border border-border bg-surface p-2 md:flex-col">
           {links.map(([path, label]) => <NavLink key={path} to={path} end={path === '/account/orders'}
             className={({ isActive }) => `flex min-h-11 items-center rounded-md px-3 text-sm ${isActive ? 'bg-action font-semibold text-foreground' : 'text-muted hover:bg-field hover:text-foreground'}`}>{label}</NavLink>)}
-          <span className="flex min-h-11 items-center px-3 text-sm text-muted/60" aria-disabled="true">Wishlist · Coming later</span>
-          <span className="flex min-h-11 items-center px-3 text-sm text-muted/60" aria-disabled="true">Security · Coming later</span>
           <button type="button" onClick={async () => { if (await signOut()) navigate('/sign-in', { replace: true }) }}
             className="min-h-11 rounded-md px-3 text-left text-sm text-muted hover:bg-field hover:text-foreground">Sign out</button>
         </nav>

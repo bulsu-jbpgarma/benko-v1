@@ -1,42 +1,24 @@
-﻿# React + Vite
+# Benko
 
-## Benko catalog preview
+A black-and-red manga storefront and **demonstration-only** e-commerce system. Orders use simulated Cash on Delivery with zero-centavo shipping. No money is collected or products delivered; use fictional customer details.
 
-Run `npm install` then `npm run dev`. The storefront requests up to ten
-safe or suggestive titles per page from MangaDex and debounces title search by
-500 ms. Discover manga has up to three pages, loaded only when selected.
-The New Arrivals shelf reuses titles from the first page.
-Vite proxies catalog requests and 256/512 px cover thumbnails for local
-development and `npm run preview`; a static build alone does not provide those
-proxy routes. On Vercel, `api/mangadex/[...path].js` provides the same proxy
-with a MangaDex-compatible `User-Agent`, and `vercel.json` routes app URLs to
-`index.html` for client-side navigation.
+## Run locally
 
-`src/features/manga/products.js` holds the local demo inventory. Prices are
-stored in Philippine centavos. MangaDex titles without a matching local SKU
-can be added to the demo cart at a sample price. The previous fictional demo products are no
-longer in the catalog or cart; matching One Piece and Frieren demo cart IDs
-are retained, subject to local stock.
+Use Node 22. Install with `npm ci`; copy `.env.example` to ignored `.env.local` and supply the public Firebase web app values for project `benko-4e0f0`. Run `npm run dev`. The Vite server supports the read-only MangaDex cover proxy, **not** `/api/orders`; test checkout on an approved Vercel preview with server configuration or an appropriate local Vercel runtime.
 
-This integration is for a non-transactional preview. Before deploying it as
-a shop, confirm permission with MangaDex under its [API acceptable use
-policy](https://api.mangadex.org/docs/) and [terms of service](https://mangadex.org/compliance/terms/),
-and obtain the appropriate rights to display cover images commercially.
-The API provides series art and cover locale/volume metadata, but that does
-not verify a physical edition, publisher, or ISBN. Match each SKU to the
-actual copy and approved artwork before using an image as its product cover.
+`npm run lint`, `npm run build`, `node --test tests/productValidation.test.mjs tests/orderTransitions.test.mjs tests/orderValidation.test.mjs`, and `npm run test:rules` (requires Java and Firebase emulator) are the local checks. Do not run seed tooling against live data without explicit approval.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The storefront uses active Firestore products, not MangaDex listings. Customers can register, browse/filter/search, save wishlist items and addresses, maintain a local cart, place simulated orders and inspect order history. Admin custom claims unlock product/SKU/stock management and order fulfillment. See [architecture](ARCHITECTURE.md), [Firebase setup](FIREBASE_SETUP.md) and the primary [development reference](design-system/benko/MASTER.md).
 
-Currently, two official plugins are available:
+**Verification status:** The updated wishlist rules were released to
+`benko-4e0f0`; remote index definitions were checked but READY state was not
+confirmed. Lint, build and ten unit tests passed in the implementation phase.
+Emulator tests were skipped by request. The existing production configuration
+endpoint returned zero-centavo shipping, but authenticated customer/admin
+flows and deployment of this revision still need verification.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Deployment
 
-## React Compiler
+Verify the existing Vercel project and connected repository in the dashboard (local `.vercel` linkage is not present). Set the public `VITE_FIREBASE_*` variables and server-only `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `ORDER_SHIPPING_FEE_CENTAVOS=0`. Never set Admin SDK credentials with a `VITE_` prefix or commit a service-account file. Review and deploy `firestore.rules` and `firestore.indexes.json` to `benko-4e0f0` only with approval; wait for indexes to be READY. Authorize the deployed hostname under Firebase Authentication and enable email/password and Google providers. After an approved preview deployment, check `GET /api/orders` returns `available: true, shippingFee: 0`, then use designated test accounts/products for the simulated end-to-end flow. Production deployment and data mutation require separate approval.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+No payment gateway, courier API, real delivery, or email service is included. External cover art and edition information must be reviewed for rights and accuracy before any commercial use.

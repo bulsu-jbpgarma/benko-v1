@@ -21,7 +21,7 @@ brand red for the period, with the period attached directly to the name.
 | Primary text | `#EEEEEE` |
 | Secondary text | `#A3A3A3` |
 | Wordmark | `BENKO.` uppercase, off-white text, red period, no icon or decoration |
-| Layout | Store header and search → featured promotion → genre filters and MangaDex catalog → local new arrivals → store footer |
+| Layout | Store header and search → featured promotion → Firestore product catalog and new arrivals → store footer |
 | Surfaces | Solid fills, thin rules, small corner radii, and portrait artwork with a consistent aspect ratio |
 | Genre filters | Pill-shaped (`rounded-full`); active filters use action red with off-white text, inactive filters use neutral field surfaces and muted text |
 | Pagination | Circular 44px-minimum page buttons and pill-shaped previous/next controls; active page uses brand red with ink text for contrast; preserve centered positioning |
@@ -141,12 +141,18 @@ imageUrl, quantity, unitPrice, lineTotal), subtotal, shippingFee, discount
 createdAt/updatedAt. Preexisting `placed` orders are treated as legacy pending.
 The order ID derives from customer UID and a persisted random submission key;
 transaction retries and repeat requests return the same order without a second
-stock decrement. Cart data clears only after success and survives failures.
+stock decrement. New orders bind the submission key to the request fingerprint,
+so a changed cart or address cannot silently reuse a previous order. Cart data
+clears only after success and survives failures.
 
 Firestore rules permit order reads by owner or admin and deny all browser
-writes. The updated rules and composite indexes were deployed to
-`benko-4e0f0` after approval; allow indexes to finish building before using
-filtered order queries. Confirmation reads the committed
+writes. Earlier rules and indexes were reported deployed to `benko-4e0f0`;
+verify actual production parity and index readiness before relying on filtered
+order queries. The wishlist rule changes were released to `benko-4e0f0` by
+Firebase CLI in the final deployment phase; emulator-based rule tests were
+skipped by request (no Java installation). The remote index definitions were
+reviewed against `firestore.indexes.json`; index build status was not confirmed.
+Confirmation reads the committed
 order by ID, survives refresh, and shows loading, denied, and missing states
 without faking payment or fulfillment. Checkout form, Place Order and
 confirmation are intentionally mostly
@@ -193,8 +199,9 @@ column. Profile fields live in the existing `profiles/{uid}` document:
 `displayName`, `firstName`, `lastName`, `phone`, optional `defaultAddressId`,
 and server timestamps. Email stays read-only because Firebase Auth email
 changes need separate verification; the avatar uses the existing Auth photo or
-initials. Saving a name also updates the Auth displayName/navbar. Wishlist and
-Security are visibly unavailable, not clickable.
+initials. Saving a name also updates the Auth displayName/navbar. Wishlist is
+implemented; production persistence is not yet verified. Security settings
+are outside this project's scope.
 
 Addresses live in `profiles/{uid}/addresses/{addressId}` and include a label,
 recipient names/phone, province, city, barangay, street, postalCode and server
@@ -206,6 +213,13 @@ selecting another or entering a new one, and optionally saves a new address.
 The order's shippingAddress snapshot never changes when a saved address is
 edited or deleted. No address-provider API is required. Owner-scoped Firestore
 rules restrict profile and address reads/writes and disallow privilege fields.
+
+Wishlist entries live at `profiles/{uid}/wishlist/{productId}`. Only the owner
+can read, add or remove entries; additions require an active product. The
+account page shows currently active saved products. Archived items may remain
+saved but cannot be purchased. Changes to `firestore.rules` require an approved
+deployment before the live wishlist can work. The updated rules have since
+been deployed; authenticated wishlist verification remains pending.
 
 ## Order operations and history
 
@@ -229,15 +243,33 @@ accessible, and reduced-motion friendly.
 Admin status changes require the server credentials, but not a configured
 shipping fee; the fee gates only creation of new orders.
 
-**Deployment status:** Firestore rules and indexes were deployed to
-`benko-4e0f0` after approval. The Vercel backend still needs its server-only
-Firebase credentials and the explicit shipping fee; app deployment and live
-order creation require separate verification. Without these, Place Order
-remains disabled and order management may return configuration or index
-errors. Legacy `placed` orders can be managed but lack new
+**Deployment status:** Updated Firestore rules (including wishlist ownership)
+were compiled and released to `benko-4e0f0` in this phase. Read-only
+`firebase firestore:indexes` showed all 16 declared index definitions; their
+READY state was not independently confirmed. A read-only
+request to `https://benko-v2.vercel.app/api/orders` returned
+`{"available":true,"shippingFee":0}` during this phase. This verifies the
+existing deployed configuration response, **not** the new source, authenticated
+order placement, permissions, or account workflows. Vercel dashboard access
+redirected to sign-in, local project linkage is missing, and the new app has
+not been verified as deployed. Lint/build and ten Node tests passed in the
+implementation phase; Firestore emulator tests were skipped by request. No
+customer/admin end-to-end run was performed without designated test accounts
+and products. Legacy `placed` orders can be managed but lack new
 shippingAddress/name-search fields; use their original contact snapshot.
 
 ## Deployment configuration
+
+The current implementation uses Firebase Auth (email/password and Google),
+Firestore physical products, owner-only profiles/addresses/wishlists, a
+browser-local cart and trusted Vercel order functions. `src/App.jsx` is the
+route inventory; `ARCHITECTURE.md` documents responsibilities and security
+boundaries, `FIREBASE_SETUP.md` gives dashboard steps, and `.env.example`
+lists variable names without secrets. Public catalog pages fetch ten documents
+at a time with Firestore cursors and cache visited pages per search/genre;
+count aggregation supplies pagination totals. Distant page jumps fetch
+intervening bounded pages rather than requesting an entire collection.
+Search remains a title prefix. This is a demonstration, never real commerce.
 
 The intended deployment is the existing Vercel project serving
 `https://benko-v2.vercel.app`. The domain currently responds from Vercel, but
@@ -263,10 +295,9 @@ credentials into source files or chat, expose them through `VITE_` variables,
 or add them to GitHub or this document. Rotate and revoke any key that is
 accidentally exposed.
 
-After saving the variables, redeploy the Vercel project so the Node.js
-functions receive them. Confirm `/api/orders` reports `available: true` and
-`shippingFee: 0` from the deployed domain before enabling live demonstration
-checkout. This remains simulated COD only: no payment or shipping APIs are
+After any approved configuration change, redeploy so the Node.js functions
+receive it, and recheck `/api/orders` for `available: true` and `shippingFee: 0`.
+This remains simulated COD only: no payment or shipping APIs are
 used, no money is collected, and no physical products are delivered.
 
 ## Admin workspace
@@ -277,8 +308,8 @@ responsive 12-column content panels. Use Barlow Condensed for dashboard
 headings and Barlow for labels and controls. Inventory numbers stay neutral
 off-white; green, amber, and red are reserved for meaningful stock chart
 segments and status indicators. Do not invent sales, revenue, customer, order,
-or trend metrics when Firestore does not provide them. Unimplemented sidebar
-modules remain visibly unavailable rather than appearing interactive.
+or trend metrics when Firestore does not provide them. Remove sidebar modules
+that are outside scope instead of showing unavailable navigation.
 Statistics use consistent neutral off-white numbers and charcoal cards; status
 colors appear only in charts and meaningful inventory indicators. Use deep red
 for active navigation and primary actions, with no decorative card icons.

@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { AuthContext } from './authContext.js'
 import { auth } from '../firebase.js'
 import useCart from '../../cart/hooks/useCart.js'
+import useWishlist from '../hooks/useWishlist.js'
 import { getActiveProductById } from '../../products/services/productService.js'
 
 function publicUser(firebaseUser, role = 'customer') {
@@ -32,6 +33,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const { items, cartEntries, resolving, itemCount, changeQuantity, clearCart } = useCart()
+  const wishlist = useWishlist(user?.uid)
 
   useEffect(() => {
     let active = true
@@ -93,6 +95,7 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     loading,
+    ...wishlist,
     syncDisplayName: (displayName) => setUser((current) => current ? { ...current, displayName } : current),
     items: user && !loading ? items : [],
     cartEntries: user && !loading ? cartEntries : [],

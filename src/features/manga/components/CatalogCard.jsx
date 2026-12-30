@@ -2,8 +2,14 @@ import { Link } from 'react-router'
 import formatPrice from '../formatPrice.js'
 import ProductCover, { CoverBackdrop } from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
+import { toast } from 'sonner'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../../auth/context/useAuth.js'
 
 export default function CatalogCard({ manga, product, quantity, onAdd, browsing, onDetails }) {
+  const { user, wishlistIds, wishlistLoading, toggleWishlist } = useAuth()
+  const navigate = useNavigate()
+  const saved = wishlistIds.includes(product.id)
   const canAdd = product && quantity < product.stock
   const details = `/products/${product.id}`
   const state = { browsing }
@@ -18,8 +24,12 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
         <Link to={details} state={state} onClick={onDetails} tabIndex={-1} aria-label={`View ${manga.title}`} className="relative z-[1] grid w-full place-items-center">
           <ProductCover manga={manga} className="w-[92%] max-w-52 object-contain" />
         </Link>
-        <button type="button" disabled aria-label="Add to wishlist (not available yet)" title="Wishlist coming soon"
-          className="absolute end-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-background/80 text-foreground transition-colors hover:bg-background disabled:cursor-not-allowed">
+        <button type="button" disabled={Boolean(user) && wishlistLoading} aria-label={`${saved ? 'Remove from' : 'Add to'} wishlist: ${manga.title}`}
+          aria-pressed={saved} onClick={async () => {
+            if (!user) { navigate('/sign-in', { state: { from: window.location.pathname } }); return }
+            try { await toggleWishlist(product.id) } catch { toast.error('Could not update your wishlist.', { toasterId: 'storefront' }) }
+          }}
+          className={`absolute end-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-background/80 transition-colors hover:bg-background ${saved ? 'text-accent' : 'text-foreground'}`}>
           <StoreIcon name="heart" className="size-4" />
         </button>
       </div>

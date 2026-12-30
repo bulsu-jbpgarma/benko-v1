@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar, AvatarFallback } from '../../../components/ui/Avatar.jsx'
 import { useAuth } from '../../auth/context/useAuth.js'
 import ProductCover from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
 import AnnouncementBanner from './AnnouncementBanner.jsx'
+import useStoreCatalog from '../hooks/useStoreCatalog.js'
 
 const links = [
   ['#home', 'Home'],
@@ -25,7 +26,7 @@ function currentSection() {
   return links.find(([href]) => href === window.location.hash)?.[0] ?? '#home'
 }
 
-function SearchModal({ open, query, onQueryChange, manga, onClose, onSelect }) {
+function SearchModal({ open, query, onQueryChange, manga, loading, error, onClose, onSelect }) {
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const previousFocus = useRef(null)
@@ -33,31 +34,29 @@ function SearchModal({ open, query, onQueryChange, manga, onClose, onSelect }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [mounted, setMounted] = useState(open)
   const [closing, setClosing] = useState(false)
-  const normalizedQuery = query.trim().toLowerCase()
-  const results = normalizedQuery
-    ? manga.filter((item) => [item.title, ...(item.authors ?? []), ...(item.genres ?? [])]
-      .join(' ').toLowerCase().includes(normalizedQuery)).slice(0, 8)
-    : manga.slice(0, 8)
+  const results = useMemo(() => loading || error ? [] : manga.slice(0, 10), [manga, loading, error])
 
   useEffect(() => {
     if (open) {
       window.clearTimeout(closeTimer.current)
-      setMounted(true)
-      setClosing(false)
-      previousFocus.current = document.activeElement
+      if (!mounted) previousFocus.current = document.activeElement
       document.body.style.overflow = 'hidden'
-      const frame = window.requestAnimationFrame(() => inputRef.current?.focus())
+      const frame = window.requestAnimationFrame(() => {
+        setMounted(true)
+        setClosing(false)
+        inputRef.current?.focus()
+      })
       return () => window.cancelAnimationFrame(frame)
     }
     if (!mounted) return
-    setClosing(true)
     document.body.style.removeProperty('overflow')
+    const frame = window.requestAnimationFrame(() => setClosing(true))
     closeTimer.current = window.setTimeout(() => {
       setMounted(false)
       setClosing(false)
     }, 220)
-    return () => window.clearTimeout(closeTimer.current)
-  }, [open])
+    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(closeTimer.current) }
+  }, [open, mounted])
 
   useEffect(() => () => {
     window.clearTimeout(closeTimer.current)
@@ -122,7 +121,9 @@ function SearchModal({ open, query, onQueryChange, manga, onClose, onSelect }) {
         </div>
         <div className="search-results-scroll max-h-[min(60vh,32rem)] overflow-y-auto p-2">
           <h2 id="search-heading" className="sr-only">Search results</h2>
-          {results.length ? (
+           {loading ? <p className="p-8 text-center text-muted" role="status">Searching products…</p>
+             : error ? <p className="p-8 text-center text-muted" role="alert">{error}</p>
+             : results.length ? (
             <ul role="listbox" aria-label="Manga search results">
               {results.map((item, index) => (
                 <li key={item.id}>
@@ -150,6 +151,13 @@ export default function StoreHeader({ itemCount, onOpenCart, onOpenSearch, openS
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(openSearch)
   const [query, setQuery] = useState('')
+  const [searchTerm, setSearchTerm] = useState('')
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearchTerm(query.trim()), 250)
+    return () => window.clearTimeout(timer)
+  }, [query])
+  const catalogSearch = useStoreCatalog(searchTerm, '', 1, Boolean(searchOpen && searchTerm))
+  const searchLoading = Boolean(query.trim()) && (searchTerm !== query.trim() || catalogSearch.loading)
   const headerRef = useRef(null)
   const searchButtonRef = useRef(null)
   const { user, loading, signOut } = useAuth()
@@ -270,7 +278,10 @@ export default function StoreHeader({ itemCount, onOpenCart, onOpenSearch, openS
           <Link key={href} to="/" onClick={(event) => navigateSection(event, href)} className="flex min-h-11 items-center border-b border-border text-sm font-bold text-muted last:border-0 hover:text-foreground">{name}</Link>
         ) : <a key={href} href={href} onClick={(event) => navigateSection(event, href)} className="flex min-h-11 items-center border-b border-border text-sm font-bold text-muted last:border-0 hover:text-foreground">{name}</a>)}
       </nav>}
-      <SearchModal open={searchOpen} query={query} onQueryChange={setQuery} manga={manga} onClose={() => { setSearchOpen(false); searchButtonRef.current?.focus() }} onSelect={selectSearchResult} />
+      <SearchModal open={searchOpen} query={query} onQueryChange={setQuery}
+        manga={query.trim() ? catalogSearch.items : manga} loading={searchLoading}
+        error={query.trim() ? catalogSearch.error : ''}
+        onClose={() => { setSearchOpen(false); searchButtonRef.current?.focus() }} onSelect={selectSearchResult} />
     </header>
     </>
   )
