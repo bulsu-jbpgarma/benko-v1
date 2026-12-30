@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import Skeleton from '../../../components/ui/Skeleton.jsx'
 import { useAuth } from '../../auth/context/useAuth.js'
-import ProductCover from '../components/ProductCover.jsx'
+import ProductCover, { CoverBackdrop } from '../components/ProductCover.jsx'
 import StoreIcon from '../components/StoreIcon.jsx'
 import formatPrice from '../formatPrice.js'
 import { getActiveProductById } from '../../products/services/productService.js'
@@ -55,7 +55,11 @@ export default function ProductDetailsPage() {
         {state.id !== id ? <div role="status" className="grid gap-6 md:grid-cols-2"><Skeleton className="aspect-[2/3] max-w-72" /><Skeleton className="h-12 w-3/4" /></div>
           : !product ? <section role="alert" className="rounded-sm border border-border bg-surface p-5"><h1 className="font-display text-3xl font-bold">Product unavailable</h1><p className="mt-2 text-muted">{state.error}</p><Link to="/" className="mt-4 inline-flex min-h-11 items-center font-bold text-link underline">Back to storefront</Link></section>
             : <div className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8 lg:gap-12">
-              <figure className="grid content-center justify-items-center overflow-hidden rounded-sm border border-border bg-field p-5 sm:p-8"><ProductCover manga={manga} size={512} className="w-full max-w-64 sm:max-w-72" /></figure>
+              <figure className="relative isolate grid content-center justify-items-center overflow-hidden rounded-sm border border-border bg-field p-4 sm:p-6">
+                <CoverBackdrop manga={manga} size={512} />
+                <div aria-hidden="true" className="absolute inset-0 bg-background/55" />
+                <ProductCover manga={manga} size={512} className="relative z-[1] w-full max-w-72 sm:max-w-80" />
+              </figure>
               <div><h1 className="font-display text-4xl font-bold sm:text-5xl">{product.title}</h1><p className="mt-3 text-muted">By {product.author}</p>
                 <div className="mt-6 max-w-xl space-y-4 rounded-sm border border-border bg-surface p-4 sm:p-5">
                   <p className="text-3xl font-bold tabular-nums">{formatPrice(product.price)}</p>
