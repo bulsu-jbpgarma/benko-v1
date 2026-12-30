@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import Skeleton from '../../../components/ui/Skeleton.jsx'
 import formatPrice from '../../manga/formatPrice.js'
+import { getSavedCoverProxyUrl } from '../../manga/services/mangaMetadata.js'
 import { useState } from 'react'
 
 const headings = ['Cover', 'Product', 'Volume', 'SKU', 'Price', 'Stock', 'Status', 'Actions']
@@ -8,7 +9,7 @@ const cellClass = 'border-t border-border px-3 py-4 text-left text-sm align-midd
 
 function ProductThumbnail({ product }) {
   const [failedUrl, setFailedUrl] = useState('')
-  const src = product.imageUrl
+  const src = getSavedCoverProxyUrl(product.imageUrl, 256) || product.imageUrl
   return (
     <div className="grid aspect-[2/3] w-14 place-items-center overflow-hidden rounded-sm border border-border bg-field text-center text-xs leading-tight text-muted">
       {src && src !== failedUrl

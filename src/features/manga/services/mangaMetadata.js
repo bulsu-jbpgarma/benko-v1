@@ -59,3 +59,10 @@ export function getCoverProxyUrl(manga, size = 256) {
   })
   return `/api/mangadex/cover?${params}`
 }
+
+export function getSavedCoverProxyUrl(value, size = 256) {
+  if (typeof value !== 'string') return null
+  const match = value.match(/^https:\/\/uploads\.mangadex\.org\/covers\/([0-9a-f-]{36})\/(.+?)(?:\.(?:256|512)\.jpg)?$/i)
+  if (!match || !isMangaId(match[1]) || !coverFilePattern.test(match[2])) return null
+  return getCoverProxyUrl({ id: match[1], cover: { fileName: match[2] } }, size)
+}

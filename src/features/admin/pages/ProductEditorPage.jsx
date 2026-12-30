@@ -7,6 +7,7 @@ import { createProduct, getProductById, ProductValidationError, updateProduct } 
 import { pesosToCentavos, validateProduct } from '../../products/productValidation.js'
 import productErrorMessage from '../productErrorMessage.js'
 import CoverFinderDialog from '../components/CoverFinderDialog.jsx'
+import { getSavedCoverProxyUrl } from '../../manga/services/mangaMetadata.js'
 
 const blank = {
   title: '', author: '', description: '', genres: '', volume: '1',
@@ -207,8 +208,8 @@ export default function ProductEditorPage() {
             </div>
           </div>
           <figure className="grid aspect-[2/3] max-w-40 place-items-center overflow-hidden rounded-sm border border-border bg-field text-center text-sm text-muted">
-            {form.imageUrl.startsWith('https://') && failedImage !== form.imageUrl
-              ? <img src={form.imageUrl} alt="Cover preview" className="h-full w-full object-contain"
+            {(getSavedCoverProxyUrl(form.imageUrl, 512) || (form.imageUrl.startsWith('https://') ? form.imageUrl : '')) && failedImage !== form.imageUrl
+              ? <img src={getSavedCoverProxyUrl(form.imageUrl, 512) || form.imageUrl} alt="Cover preview" className="h-full w-full object-contain"
                 onError={() => setFailedImage(form.imageUrl)} />
               : <span>Cover preview unavailable</span>}
           </figure>

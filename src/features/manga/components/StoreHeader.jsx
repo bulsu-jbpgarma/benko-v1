@@ -213,9 +213,10 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
                   <Avatar><AvatarFallback><span aria-hidden="true" className="text-xs font-bold">{displayInitials}</span></AvatarFallback></Avatar>
                   <span className="hidden max-w-20 truncate sm:inline lg:max-w-28" title={displayName}>{displayName}</span>
               </summary>
-              <div className="absolute end-0 z-10 mt-1 w-36 rounded-sm border border-border bg-surface p-1 shadow-lg">
-                <Link to="/account" className={profileLinkClass}>My Account</Link>
-                <button type="button" className={profileLinkClass} onClick={signOut}>Logout</button>
+               <div className="absolute end-0 z-10 mt-1 w-36 rounded-sm border border-border bg-surface p-1 shadow-lg">
+                 <Link to="/account" className={profileLinkClass}>My Account</Link>
+                 {user.role === 'admin' && <Link to="/admin" className={profileLinkClass}>Admin dashboard</Link>}
+                 <button type="button" className={profileLinkClass} onClick={signOut}>Logout</button>
               </div>
             </details>
           ) : <Link to="/sign-in" aria-label="Sign in" className={profileClass}><Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar></Link>}

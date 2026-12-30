@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import Skeleton from '../../../components/ui/Skeleton.jsx'
-import { getCoverProxyUrl } from '../services/mangaMetadata.js'
+import { getCoverProxyUrl, getSavedCoverProxyUrl } from '../services/mangaMetadata.js'
 
 export function CoverBackdrop({ manga, size = 256, active = true }) {
-  const src = manga?.imageUrl || getCoverProxyUrl(manga, size)
+  const src = getSavedCoverProxyUrl(manga?.imageUrl, size) || manga?.imageUrl || getCoverProxyUrl(manga, size)
   const [loadedSource, setLoadedSource] = useState(null)
   if (!src) return null
 
@@ -19,7 +19,7 @@ export function CoverBackdrop({ manga, size = 256, active = true }) {
 export default function ProductCover({ manga, size = 256, className = '' }) {
   const [loadedSource, setLoadedSource] = useState(null)
   const [failedSource, setFailedSource] = useState(null)
-  const src = manga?.imageUrl || getCoverProxyUrl(manga, size)
+  const src = getSavedCoverProxyUrl(manga?.imageUrl, size) || manga?.imageUrl || getCoverProxyUrl(manga, size)
 
   if (src && src !== failedSource) {
     return (
