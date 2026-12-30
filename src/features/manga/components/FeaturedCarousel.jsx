@@ -65,6 +65,11 @@ export default function FeaturedCarousel({ products, loading }) {
               <>
                 <Skeleton className="h-6 w-3/4 max-w-72" />
                 <Skeleton className="h-4 w-1/2 max-w-40" />
+                <div className="space-y-1.5 pt-2">
+                  <Skeleton className="h-3 w-full max-w-[38ch]" />
+                  <Skeleton className="h-3 w-11/12 max-w-[35ch]" />
+                  <Skeleton className="h-3 w-3/4 max-w-[28ch]" />
+                </div>
               </>
             ) : (
               <>
