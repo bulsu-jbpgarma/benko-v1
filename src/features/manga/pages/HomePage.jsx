@@ -54,7 +54,7 @@ function CatalogShelf({ id, title, items, loading, error, retry, empty, filtered
       <div className="mb-5 sm:mb-6">
         <div className="flex min-h-11 items-center justify-between gap-3">
           <h2 id={id} tabIndex={-1} className="w-fit scroll-mt-[calc(var(--store-header-height,0px)+2rem)]
-            font-display text-4xl leading-none font-bold text-accent uppercase sm:scroll-mt-[calc(var(--store-header-height,0px)+2.5rem)] sm:text-5xl">
+            text-2xl leading-tight font-semibold text-foreground sm:scroll-mt-[calc(var(--store-header-height,0px)+2.5rem)] sm:text-[1.75rem]">
             {title}
           </h2>
           {onClearSearch ? (
@@ -133,10 +133,9 @@ function NewArrivals({ items, loading, renderCard }) {
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <h2 id="new-arrivals" tabIndex={-1} className="w-fit scroll-mt-[calc(var(--store-header-height,0px)+1.25rem)]
-              font-display text-4xl leading-none font-bold text-accent uppercase sm:text-5xl">
+              text-2xl leading-tight font-semibold text-foreground sm:text-[1.75rem]">
               New arrivals
             </h2>
-            {hasSlides && <p className="text-sm text-muted">Recent additions from the first catalog page.</p>}
           </div>
           {hasSlides && (
             <div className="flex shrink-0 gap-1.5">
@@ -253,7 +252,7 @@ export default function HomePage({ openCart = false }) {
            <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} />
         <div className="store-container space-y-12 pt-8 pb-14 sm:space-y-16 sm:pt-12">
           <NewArrivals items={arrivals} loading={initial.loading} renderCard={renderCard} />
-          <CatalogShelf id="catalog" title="Explore manga"
+          <CatalogShelf id="catalog" title="Explore Manga"
             items={matching} loading={catalog.loading} error={catalog.error} retry={catalog.retry}
             empty={emptyMessage} filtered={searching || Boolean(genre)}
             pagination={<div className={searching ? 'invisible' : undefined}>

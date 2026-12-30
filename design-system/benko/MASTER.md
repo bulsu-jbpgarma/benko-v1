@@ -9,7 +9,7 @@ brand red for the period, with the period attached directly to the name.
 
 | Role | Decision |
 | --- | --- |
-| Display | Barlow Condensed 700–800 for the wordmark, campaign headlines, and shelf headings |
+| Display | Barlow Condensed 700–800 only for the wordmark, YOUR NEXT CHAPTER., and major promotional headlines |
 | Body | Barlow 400–700 for navigation, search, product details, and prices |
 | Main background | `#101010` |
 | Navbar / sidebar | `#151515` |
@@ -25,7 +25,7 @@ brand red for the period, with the period attached directly to the name.
 | Surfaces | Solid fills, thin rules, small corner radii, and portrait artwork with a consistent aspect ratio |
 | Genre filters | Pill-shaped (`rounded-full`); active filters use action red with off-white text, inactive filters use neutral field surfaces and muted text |
 | Pagination | Circular 44px-minimum page buttons and pill-shaped previous/next controls; active page uses brand red with ink text for contrast; preserve centered positioning |
-| Product cards | Use `#1A1A1A` surfaces, `#303030` borders, large uncropped covers, `#D84040` prices, off-white titles, and deep-red Buy now actions. Keep the borderless cart control and top-right heart control with 44px minimum hit areas |
+| Product cards | Use `#1A1A1A` surfaces, `#303030` borders, large uncropped covers, `#D84040` prices, off-white medium-weight titles, muted title-case genre labels, and deep-red Buy now actions. Keep the borderless cart control and top-right heart control with 44px minimum hit areas |
 | Authentication | Use a full-height 60/40 split-screen: cinematic black branding panel on the left and a centered, borderless shadcn-style form on the right. Show BENKO. once on desktop and once above the form on mobile. Keep compact labels, rounded-lg fields/buttons, deep-red primary actions, outline Google action, muted descriptions, and visible accent focus/error states. |
 | Interaction | Featured carousel rotates every six seconds, pauses on hover or keyboard focus, and respects reduced motion. Use visible keyboard focus, labeled controls, search results feedback, and a native modal cart. |
 

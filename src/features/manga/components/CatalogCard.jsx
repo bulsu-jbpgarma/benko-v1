@@ -25,8 +25,8 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
       </div>
       <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
         <div className="group relative min-h-11 space-y-1">
-          <p className="truncate text-xs font-bold tracking-wider text-muted uppercase">{manga.genres[0] ?? 'Manga'}</p>
-          <h3 className="min-h-[2lh] text-base leading-tight font-bold sm:text-lg">
+          <p className="truncate text-xs font-medium text-muted">{(manga.genres[0] ?? 'Manga').replace(/\b\w/g, (letter) => letter.toUpperCase())}</p>
+            <h3 className="min-h-[2lh] text-base leading-tight font-semibold sm:text-lg">
             <Link to={details} state={state} onClick={onDetails} className="block text-left text-foreground after:absolute after:inset-0">
               <span className="line-clamp-2 wrap-anywhere">{manga.title}</span>
             </Link>
@@ -40,7 +40,7 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
                 <p className="text-sm">Vol. {product.volume} · {product.edition}</p>
               </div>
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <p className="text-[28px] leading-none font-bold text-accent tabular-nums">{formatPrice(product.price)}</p>
+                <p className="text-[26px] leading-none font-semibold text-accent tabular-nums">{formatPrice(product.price)}</p>
               </div>
               <div className="relative z-10 flex min-w-0 gap-2">
                 <button type="button" disabled={!canAdd} onClick={(event) => { event.stopPropagation(); onAdd(product, manga.title) }}
