@@ -4,7 +4,7 @@ export default function Toaster(props) {
   return (
     <Sonner
       theme="dark"
-      position="bottom-center"
+      position="bottom-right"
       visibleToasts={2}
       style={{
         '--normal-bg': 'var(--color-surface)',
