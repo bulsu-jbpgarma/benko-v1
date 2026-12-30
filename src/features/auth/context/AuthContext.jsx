@@ -4,7 +4,8 @@ import {
   browserSessionPersistence,
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
-  onAuthStateChanged,
+  getIdTokenResult,
+  onIdTokenChanged,
   setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -16,12 +17,13 @@ import { auth } from '../firebase.js'
 import useCart from '../../manga/hooks/useCart.js'
 import { getCartProduct } from '../../manga/products.js'
 
-function publicUser(firebaseUser) {
+function publicUser(firebaseUser, role = 'customer') {
   if (!firebaseUser) return null
   return {
     uid: firebaseUser.uid,
     email: firebaseUser.email,
     displayName: firebaseUser.displayName,
+    role,
   }
 }
 
@@ -31,7 +33,9 @@ export function AuthProvider({ children }) {
   const { items, itemCount, changeQuantity, clearCart } = useCart()
 
   useEffect(() => {
-    return onAuthStateChanged(auth, (firebaseUser) => {
+    let active = true
+    const unsubscribe = onIdTokenChanged(auth, async (firebaseUser) => {
+      setLoading(true)
       try {
         localStorage.removeItem('benko-session')
         const owner = localStorage.getItem('benko-cart-owner')
@@ -41,13 +45,29 @@ export function AuthProvider({ children }) {
       } catch {
         if (!firebaseUser) clearCart()
       }
-      setUser(publicUser(firebaseUser))
+      // A missing claim is a customer; only a trusted Admin SDK can grant admin.
+      let role = 'customer'
+      if (firebaseUser) {
+        try {
+          const token = await getIdTokenResult(firebaseUser)
+          if (token.claims.admin === true) role = 'admin'
+        } catch {
+          // Fail closed on claim lookup errors; never infer admin from email.
+        }
+      }
+      if (!active || auth.currentUser !== firebaseUser) return
+      setUser(publicUser(firebaseUser, role))
       setLoading(false)
     }, () => {
+      if (!active) return
       clearCart()
       setUser(null)
       setLoading(false)
     })
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [clearCart])
 
   function addToCart(product, quantity, title) {

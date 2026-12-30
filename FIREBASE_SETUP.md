@@ -1,0 +1,103 @@
+# BENKO Firestore and first administrator (Phase 1)
+
+Firebase Authentication stays as-is. Admin access requires a Firebase Auth **custom
+claim**, not an email address or a writable Firestore role. Every account without
+`admin: true` is a customer by default. Do not put private keys in Vite variables,
+the repository, or Vercel.
+
+## 1. Create Firestore on the free Spark plan
+
+1. Open [Firebase Console](https://console.firebase.google.com/) and select the
+   project used by the existing BENKO web app.
+2. Go to **Build → Firestore Database → Create database**. Choose the default
+   database, a region near your users, and **production mode** (not open test mode).
+   The region cannot be changed later. Spark supports Firestore within its free
+   quota; no Cloud Functions, Storage, or paid search service is needed here.
+3. Rules are in `firestore.rules`; deploy them **before** adding real inventory:
+
+   ```powershell
+   npx firebase-tools login
+   npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID
+   ```
+
+   Replace `YOUR_PROJECT_ID` with the Firebase **project ID** shown in Project
+   settings. The repository intentionally contains no `.firebaserc` tying it to
+   your personal project. Required query indexes will be added with the inventory
+   queries in later phases; this step will not alter any existing indexes.
+   Firebase CLI login is for deploying rules; it does **not** give a browser
+   customer admin access.
+
+## 2. Assign your first admin securely
+
+1. Create or sign in to the intended account on BENKO first. Find its exact
+   email address in **Firebase Console → Authentication → Users**.
+2. On your **own computer**, install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install)
+   if needed. Log in with a Google account that has permission to administer
+   Firebase Authentication users for this project (the project owner can do so).
+   Application Default Credentials are stored by the CLI **outside this repo**:
+
+   ```powershell
+   gcloud auth application-default login
+   gcloud auth application-default set-quota-project YOUR_PROJECT_ID
+   ```
+
+3. In the BENKO project folder, with dependencies installed (`npm install`),
+   run the one-time Admin SDK script. Use your **existing Firebase Auth account
+   email**, not a password or API key:
+
+   ```powershell
+   $env:FIREBASE_PROJECT_ID = "YOUR_PROJECT_ID"
+   node scripts/grant-admin.mjs "your-email@example.com" --confirm
+   ```
+
+4. **Sign out and back in** on BENKO to obtain a refreshed ID token, then visit
+   `/admin`. Without the claim, signed-in customers see an access-denied page.
+   The placeholder admin page is intentional until Phase 2.
+
+The script runs locally with Application Default Credentials and the
+`firebase-admin` **development dependency**. It is not imported by the web
+app and is never deployed to the browser. The account performing the operation
+needs appropriate Google Cloud IAM permissions. If you see a permissions error,
+check the signed-in Google account and project ID; do **not** download a service
+account JSON file into this repository. Only rerun the script for accounts you
+intend to trust with full inventory administration.
+
+## 3. Test rules locally
+
+Firestore's emulator requires a supported Java runtime (Java 21 recommended).
+After installing Java and ensuring `java -version` works, run:
+
+```powershell
+npm run test:rules
+```
+
+The command starts the **local** Firestore emulator with a `demo-` project ID,
+runs `tests/firestore.rules.test.mjs`, and stops it. It does not access the real
+Firebase project. Tests cover public/hidden products, customer writes and
+profile promotion attempts, admin create/update, atomic unique SKU reservations,
+invalid prices/stock/status, and hard-deletion denial. Firebase rules only take
+effect on the real database **after deployment**; retest after any rules change.
+
+## Product contract for subsequent phases
+
+- `products/{autoId}` is a physical volume/edition; `mangaId` is optional
+  metadata and is **not** the Firestore document ID.
+- `status` is `draft`, `active`, or `archived`. It is separate from `stock`:
+  an active product can be out of stock. Only active products are public.
+- `titleNormalized` is the trimmed, case-folded title for prefix queries;
+  writes must populate it alongside `title`. Firestore does not provide
+  full-text or arbitrary substring search. Admin writes are trusted, while
+  rules enforce its presence, length, and absence of ASCII uppercase letters.
+- `price` is an integer in PHP centavos; `currency` must be `PHP`; `stock` and
+  `volume` are nonnegative/positive integers respectively. `imageUrl` is an
+  external HTTPS URL or empty string; no images are stored in Firestore.
+- `createdAt` and `updatedAt` use server timestamps. **New Arrivals will be
+  derived from `createdAt`**, not stored as a separate boolean. Archived SKUs
+  remain reserved. Creation must atomically write both `products/{autoId}` and
+  `productSkus/{SKU}`; SKU changes and hard deletion are not supported.
+- A signed-in user's `profiles/{uid}` can contain only `displayName` and
+  server-maintained timestamps. No profile contains a role; the admin claim
+  comes only from a trusted Admin SDK process. Unspecified paths are denied.
+
+Phase 1 does not migrate the storefront or create product forms; existing demo
+inventory remains in use until the coordinated Phase 6 migration.

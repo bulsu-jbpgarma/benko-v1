@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function productPath(id) {
+      return /databases/$(database)/documents/products/$(id);
+    }
+
+    function skuPath(sku) {
+      return /databases/$(database)/documents/productSkus/$(sku);
+    }
+
+    function validProduct(data) {
+      return data.keys().hasAll([
+          'title', 'titleNormalized', 'author', 'description', 'genres',
+          'volume', 'edition', 'sku', 'price', 'currency', 'stock',
+          'imageUrl', 'mangaId', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'titleNormalized', 'author', 'description', 'genres',
+          'volume', 'edition', 'sku', 'price', 'currency', 'stock',
+          'imageUrl', 'mangaId', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.titleNormalized is string && data.titleNormalized.size() > 0
+        && data.titleNormalized.size() <= 160
+        && !data.titleNormalized.matches('.*[A-Z].*')
+        && data.author is string && data.author.size() <= 160
+        && data.description is string && data.description.size() <= 5000
+        && data.genres is list && data.genres.size() <= 12
+        && data.volume is int && data.volume > 0
+        && data.edition is string && data.edition.size() > 0 && data.edition.size() <= 100
+        && data.sku is string && data.sku.matches('^[A-Z0-9-]{3,40}$')
+        && data.price is int && data.price >= 0
+        && data.currency == 'PHP'
+        && data.stock is int && data.stock >= 0
+        && data.imageUrl is string && (data.imageUrl == ''
+          || (data.imageUrl.size() <= 2048 && data.imageUrl.matches('^https://.+')))
+        && data.mangaId is string && (data.mangaId == ''
+          || data.mangaId.matches('^[0-9a-f-]{36}$'))
+        && data.status in ['draft', 'active', 'archived']
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    match /products/{productId} {
+      // Public queries must include where('status', '==', 'active').
+      allow get, list: if isAdmin() || resource.data.status == 'active';
+      allow create: if isAdmin()
+        && validProduct(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && !exists(skuPath(request.resource.data.sku))
+        && getAfter(skuPath(request.resource.data.sku)).data.productId == productId;
+      allow update: if isAdmin()
+        && validProduct(request.resource.data)
+        && request.resource.data.sku == resource.data.sku
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && exists(skuPath(resource.data.sku))
+        && get(skuPath(resource.data.sku)).data.productId == productId;
+      // Archive instead: preserving references and SKU reservations is safer.
+      allow delete: if false;
+    }
+
+    match /productSkus/{sku} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['productId'])
+        && request.resource.data.keys().hasOnly(['productId'])
+        && request.resource.data.productId is string
+        && !exists(productPath(request.resource.data.productId))
+        && getAfter(productPath(request.resource.data.productId)).data.sku == sku;
+      allow update, delete: if false;
+    }
+
+    match /profiles/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if false;
+      allow create: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['displayName', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'createdAt', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 100
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if signedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['displayName', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'createdAt', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 100
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    // All unspecified collections and operations are denied.
+  }
+}
