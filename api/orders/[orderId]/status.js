@@ -3,7 +3,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { initializeOrderBackend } from '../index.js'
 import { orderTransition, validOrderStatus } from '../statusTransitions.js'
 
-export const config = { runtime: 'nodejs22.x' }
+export const config = { runtime: 'nodejs' }
 
 export async function POST(request) {
   if (!initializeOrderBackend()) return Response.json({ error: 'Order backend is not configured.' }, { status: 503 })
