@@ -15,6 +15,11 @@ const links = [
 const profileClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md text-sm font-bold hover:text-link'
 const profileLinkClass = 'flex min-h-11 w-full items-center rounded-sm px-3 text-left text-sm font-bold hover:bg-field'
 
+function initials(name) {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  return (parts.length > 1 ? `${parts[0][0]}${parts.at(-1)[0]}` : parts[0]?.slice(0, 2) || 'B').toUpperCase()
+}
+
 function currentSection() {
   return links.find(([href]) => href === window.location.hash)?.[0] ?? '#home'
 }
@@ -125,6 +130,7 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
   const displayName = user?.displayName || user?.username || user?.email?.split('@')[0] || 'Account'
+  const displayInitials = initials(displayName)
 
   useEffect(() => {
     const header = headerRef.current
@@ -204,8 +210,8 @@ export default function StoreHeader({ itemCount, onOpenCart, manga = [] }) {
           {user ? (
             <details className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}>
               <summary className={`${profileClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`} title={displayName}>
-                <Avatar><AvatarFallback><StoreIcon name="account" className="size-4" /></AvatarFallback></Avatar>
-                <span className="hidden max-w-32 truncate sm:inline">{displayName}</span>
+                  <Avatar><AvatarFallback><span aria-hidden="true" className="text-xs font-bold">{displayInitials}</span></AvatarFallback></Avatar>
+                  <span className="hidden max-w-20 truncate sm:inline lg:max-w-28" title={displayName}>{displayName}</span>
               </summary>
               <div className="absolute end-0 z-10 mt-1 w-36 rounded-sm border border-border bg-surface p-1 shadow-lg">
                 <Link to="/account" className={profileLinkClass}>My Account</Link>
