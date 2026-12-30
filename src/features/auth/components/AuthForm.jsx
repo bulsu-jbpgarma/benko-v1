@@ -195,7 +195,7 @@ export default function AuthForm({ signingUp }) {
           </label>
         )}
 
-        <button className={`${buttonClass} border-transparent bg-action uppercase hover:bg-action-hover disabled:opacity-60`} type="submit" disabled={submitting}>
+        <button className={`motion-press ${buttonClass} border-transparent bg-action uppercase hover:bg-action-hover disabled:opacity-60`} type="submit" disabled={submitting}>
           {submitting ? 'Please wait…' : signingUp ? 'Create account' : 'Log in'}
         </button>
       </form>
@@ -203,7 +203,7 @@ export default function AuthForm({ signingUp }) {
       <div role="separator" className="my-4 flex items-center gap-3 text-xs font-semibold tracking-wider text-muted uppercase before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">or</div>
 
       <button
-        className={`${buttonClass} gap-2.5 border-field-border bg-transparent hover:bg-field disabled:opacity-60`}
+        className={`motion-press ${buttonClass} gap-2.5 border-field-border bg-transparent hover:bg-field disabled:opacity-60`}
         type="button"
         onClick={handleGoogleSignIn}
         disabled={submitting}

@@ -54,6 +54,24 @@ and a black fallback when artwork is unavailable. Respect reduced motion and
 never add a request solely for the auth background. Hide the branding panel on
 mobile and keep the form accessible at all widths.
 
+## Motion design
+
+Motion is CSS-first and purposeful: it communicates feedback, spatial
+continuity, or a state change. Use `--ease-out` for entrances and press
+feedback, `--ease-in-out` for on-screen movement, and `--ease-drawer` for
+drawers. Keep button press feedback at 160ms with a subtle `scale(.97)`;
+hover transitions should name only transform, opacity, color, or borders.
+Hero artwork crossfades on opacity over 700ms while content stays stationary.
+Product cards use a restrained transform hover and no glow or bounce.
+
+Search modals and cart drawers should enter and exit with opacity plus a
+compositor-friendly transform, staying below 500ms. Wishlist and add-to-cart
+actions use short press feedback rather than repeated entrance animations.
+Every motion must include a reduced-motion variant that removes positional
+movement while retaining useful color or opacity feedback. Never use
+`transition: all`, animate layout properties, add particles, or introduce
+motion that competes with manga artwork.
+
 ## Color and surface rules
 
 Use the CSS variables in `src/styles/global.css` as the only source for static

@@ -45,12 +45,12 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
               <div className="relative z-10 flex min-w-0 gap-2">
                 <button type="button" disabled={!canAdd} onClick={(event) => { event.stopPropagation(); onAdd(product, manga.title) }}
                   aria-label={canAdd ? `Buy now: ${manga.title}, volume ${product.volume}` : `No more stock for ${manga.title}`}
-                  className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-sm bg-action px-3 text-sm font-bold transition-colors hover:bg-action-hover disabled:cursor-default disabled:opacity-60">
+                   className="motion-press inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-sm bg-action px-3 text-sm font-bold hover:bg-action-hover disabled:cursor-default disabled:opacity-60">
                   {canAdd ? 'Buy now' : product.stock ? 'Stock limit reached' : 'Out of stock'}
                 </button>
                 <button type="button" disabled={!canAdd} onClick={(event) => { event.stopPropagation(); onAdd(product, manga.title) }}
                   aria-label={canAdd ? `Add to cart: ${manga.title}, volume ${product.volume}` : `No more stock for ${manga.title}`}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm bg-transparent px-2 transition-colors hover:bg-foreground/5 hover:text-accent disabled:cursor-default disabled:opacity-60">
+                   className="motion-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm bg-transparent px-2 hover:bg-foreground/5 hover:text-accent disabled:cursor-default disabled:opacity-60">
                   <StoreIcon name="bag" className="size-6" />
                 </button>
               </div>
