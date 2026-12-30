@@ -23,7 +23,9 @@ const series = [
   ['Uzumaki', 'Horror', 'Junji Ito'], ['Astra Lost in Space', 'Adventure', 'Kenta Shinohara'],
   ['Made in Abyss', 'Adventure', 'Akihito Tsukushi'], ['Nichijou', 'Comedy', 'Keiichi Arawi'],
 ]
-const stockFor = (index) => index < 40 ? 10 + (index % 8) : index < 50 ? 1 + (index % 5) : index < 55 ? 0 : 8
+// Keep every active development sample purchasable so demo workflows can be
+// exercised without starting with an empty or depleted catalog.
+const stockFor = (index) => statusFor(index) === 'active' ? 10 + (index % 8) : 0
 const statusFor = (index) => index < 55 ? 'active' : index < 58 ? 'draft' : 'archived'
 
 async function mangaCover(title, cache) {
