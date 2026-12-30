@@ -21,6 +21,15 @@ function upstreamFor(pathname, searchParams) {
     return getCoverUrl({ id: manga, cover: { fileName: file } }, Number(searchParams.get('size')))
   }
 
+  if (pathname === 'covers') {
+    const manga = searchParams.get('manga')?.trim() || ''
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(manga)) return null
+    const params = new URLSearchParams({ limit: '100' })
+    params.append('manga[]', manga)
+    params.set('order[volume]', 'asc')
+    return `https://api.mangadex.org/cover?${params}`
+  }
+
   return null
 }
 
@@ -32,7 +41,7 @@ export async function GET(request) {
   const upstream = upstreamFor(path, url.searchParams)
   if (!upstream) return new Response('Not found', { status: 404 })
 
-  const isCover = path === 'cover'
+   const isCover = path === 'cover'
   const headers = new Headers({
     Accept: isCover ? 'image/avif,image/webp,image/jpeg,image/png,*/*;q=0.8' : 'application/json',
     'User-Agent': userAgent,
@@ -45,7 +54,7 @@ export async function GET(request) {
     const out = new Response(response.body, {
       status: response.status,
       headers: {
-        'Content-Type': response.headers.get('content-type') || 'application/octet-stream',
+        'Content-Type': response.headers.get('content-type') || (isCover ? 'application/octet-stream' : 'application/json'),
         'Cache-Control': !response.ok ? 'no-store' : isCover
           ? 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400'
           : 'public, max-age=300, s-maxage=3600',

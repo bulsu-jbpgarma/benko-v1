@@ -104,6 +104,30 @@ export function searchManga(title = '', page = 1) {
   return cachedRequest(`${mangaSearchKey(title)}:${currentPage}`, () => fetchManga(title.trim(), currentPage))
 }
 
+export function getMangaCovers(id) {
+  if (!isMangaId(id)) return Promise.resolve([])
+  return cachedRequest(`covers:${id}`, async () => {
+    const response = await fetch(`/api/mangadex/covers?manga=${encodeURIComponent(id)}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    })
+    if (!response.ok) throw new Error('Could not load volume covers from MangaDex. Please try again.')
+    const payload = await response.json()
+    if (payload?.result !== 'ok' || !Array.isArray(payload.data)) {
+      throw new Error('MangaDex returned unexpected cover data. Please try again.')
+    }
+    return payload.data.map((entry) => {
+      const attributes = entry?.attributes
+      return {
+        id: typeof entry?.id === 'string' ? entry.id : '',
+        fileName: typeof attributes?.fileName === 'string' ? attributes.fileName : '',
+        volume: typeof attributes?.volume === 'string' ? attributes.volume : '',
+        locale: typeof attributes?.locale === 'string' ? attributes.locale : '',
+      }
+    }).filter((cover) => cover.id && cover.fileName)
+  })
+}
+
 export function findCachedManga(id) {
   for (const { result, expires } of cache.values()) {
     if (expires <= Date.now()) continue

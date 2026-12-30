@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing'
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, runTransaction, serverTimestamp,
-  setDoc, updateDoc, where,
+  collection, deleteDoc, doc, endAt, getCountFromServer, getDoc, getDocs, limit,
+  orderBy, query, runTransaction, serverTimestamp, setDoc, startAfter, startAt,
+  updateDoc, where,
 } from 'firebase/firestore'
 
 let env
@@ -57,7 +58,9 @@ test('active products are public, draft and archived products are admin-only', a
 
 test('customers cannot write products or mint their own admin claim', async () => {
   await assertFails(createProduct(customerDb(), 'unauthorized'))
+  await assertFails(createProduct(guestDb(), 'guest-product', 'BENKO-GUEST'))
   await assertFails(setDoc(doc(customerDb(), 'productSkus', 'BENKO-002'), { productId: 'unauthorized' }))
+  await assertFails(setDoc(doc(guestDb(), 'productSkus', 'BENKO-GUEST'), { productId: 'guest-product' }))
   await assertFails(setDoc(doc(customerDb(), 'profiles', 'customer'), {
     displayName: 'Customer', role: 'admin', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
   }))
@@ -99,10 +102,45 @@ test('simultaneous administrators cannot claim the same SKU twice', async () => 
 test('only admins can edit; SKU, timestamps and hard deletion remain protected', async () => {
   await createProduct(adminDb(), 'original')
   await assertFails(updateDoc(doc(customerDb(), 'products', 'original'), { stock: 0, updatedAt: serverTimestamp() }))
+  await assertFails(updateDoc(doc(guestDb(), 'products', 'original'), { stock: 0, updatedAt: serverTimestamp() }))
+  await assertSucceeds(updateDoc(doc(adminDb(), 'products', 'original'), { stock: 7, price: 79900, updatedAt: serverTimestamp() }))
+  assert.equal((await getDoc(doc(adminDb(), 'products', 'original'))).data().price, 79900)
   await assertSucceeds(updateDoc(doc(adminDb(), 'products', 'original'), { status: 'archived', updatedAt: serverTimestamp() }))
+  await assertFails(updateDoc(doc(customerDb(), 'products', 'original'), { status: 'archived', updatedAt: serverTimestamp() }))
+  await assertFails(updateDoc(doc(guestDb(), 'products', 'original'), { status: 'archived', updatedAt: serverTimestamp() }))
+  assert.equal((await getDoc(doc(adminDb(), 'productSkus', 'BENKO-001'))).data().productId, 'original')
+  await assert.rejects(createProduct(adminDb(), 'reuse-archived-sku'))
   await assertFails(updateDoc(doc(adminDb(), 'products', 'original'), { sku: 'BENKO-009', updatedAt: serverTimestamp() }))
   await assertFails(updateDoc(doc(adminDb(), 'products', 'original'), { stock: -1, updatedAt: serverTimestamp() }))
   await assertFails(updateDoc(doc(adminDb(), 'products', 'original'), { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }))
   await assertFails(setDoc(doc(adminDb(), 'productSkus', 'BENKO-001'), { productId: 'other' }))
   await assertFails(deleteDoc(doc(adminDb(), 'products', 'original')))
+})
+
+test('admin title/SKU prefix search, exact genre/status filtering, count and 10-item cursor pages', async () => {
+  for (let index = 0; index < 12; index += 1) {
+    const number = String(index).padStart(2, '0')
+    await createProduct(adminDb(), `volume-${number}`, `BK-${number}`, {
+      title: `Volume ${number}`, titleNormalized: `volume ${number}`,
+      genres: [index % 2 ? 'fantasy' : 'adventure'],
+      status: index < 10 ? 'active' : 'draft',
+    })
+  }
+  const col = collection(adminDb(), 'products')
+  const all = query(col, orderBy('titleNormalized'))
+  const first = await getDocs(query(all, limit(10)))
+  const second = await getDocs(query(all, startAfter(first.docs.at(-1)), limit(10)))
+  assert.equal(first.size, 10)
+  assert.equal(second.size, 2)
+  assert.equal((await getCountFromServer(all)).data().count, 12)
+  const prefix = query(col, orderBy('titleNormalized'), startAt('volume 0'), endAt('volume 0\uf8ff'))
+  assert.equal((await getCountFromServer(prefix)).data().count, 10)
+  const filtered = query(col, where('status', '==', 'active'), where('genres', 'array-contains', 'fantasy'),
+    orderBy('titleNormalized'), startAt('volume'), endAt('volume\uf8ff'))
+  const filteredDocs = await getDocs(filtered)
+  assert.deepEqual(filteredDocs.docs.map((entry) => entry.id),
+    ['volume-01', 'volume-03', 'volume-05', 'volume-07', 'volume-09'])
+  const sku = query(col, where('status', '==', 'draft'), where('genres', 'array-contains', 'fantasy'),
+    orderBy('sku'), startAt('BK-1'), endAt('BK-1\uf8ff'))
+  assert.deepEqual((await getDocs(sku)).docs.map((entry) => entry.id), ['volume-11'])
 })

@@ -11,6 +11,12 @@ const proxy = {
     const page = Number(params.get('offset')) / mangaPageSize + 1
     return `/manga?${mangaQuery(params.get('title')?.trim(), page)}`
   }),
+  '^/api/mangadex/covers(?:\\?|$)': mangaDexProxy('https://api.mangadex.org', (path) => {
+    const params = new URLSearchParams(path.split('?')[1])
+    const manga = params.get('manga') || ''
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(manga)) return '/cover'
+    return `/cover?limit=100&manga[]=${encodeURIComponent(manga)}&order[volume]=asc`
+  }),
   '^/api/mangadex/cover(?:\\?|$)': mangaDexProxy('https://uploads.mangadex.org', (path) => {
     const params = new URLSearchParams(path.split('?')[1])
     const manga = params.get('manga') || ''

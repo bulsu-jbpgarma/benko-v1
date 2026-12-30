@@ -6,6 +6,7 @@ import Skeleton from '../../../components/ui/Skeleton.jsx'
 import { createProduct, getProductById, ProductValidationError, updateProduct } from '../../products/services/productService.js'
 import { pesosToCentavos, validateProduct } from '../../products/productValidation.js'
 import productErrorMessage from '../productErrorMessage.js'
+import CoverFinderDialog from '../components/CoverFinderDialog.jsx'
 
 const blank = {
   title: '', author: '', description: '', genres: '', volume: '1',
@@ -44,6 +45,7 @@ export default function ProductEditorPage() {
   const [saving, setSaving] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [failedImage, setFailedImage] = useState('')
+  const [coverFinderOpen, setCoverFinderOpen] = useState(false)
   const title = editing ? 'Edit product' : 'Add product'
 
   useEffect(() => {
@@ -81,6 +83,11 @@ export default function ProductEditorPage() {
     setForm((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: '' }))
     setSaveError('')
+  }
+
+  function selectCover(url) {
+    change('imageUrl', url)
+    setFailedImage('')
   }
 
   async function handleSubmit(event) {
@@ -172,7 +179,24 @@ export default function ProductEditorPage() {
         </div>
         <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_10rem]">
           <div className="space-y-5">
-            {field('imageUrl', 'Cover image URL', { type: 'url', placeholder: 'https://example.com/cover.jpg', hint: 'External HTTPS images only; verify edition and usage rights.' })}
+            <div>
+              <label className={labelClass} htmlFor="product-imageUrl">Cover image URL</label>
+              <div className="flex flex-wrap gap-2">
+                <input id="product-imageUrl" name="imageUrl" type="url" value={form.imageUrl} disabled={saving}
+                  onChange={(event) => change('imageUrl', event.target.value)}
+                  aria-invalid={Boolean(errors.imageUrl)} className={`${fieldClass} min-w-0 flex-1`}
+                  placeholder="https://example.com/cover.jpg" />
+                <button type="button" disabled={saving} onClick={() => setCoverFinderOpen(true)}
+                  className="min-h-11 rounded-sm border border-link px-3 text-sm font-bold text-link hover:bg-field disabled:opacity-50">
+                  {form.imageUrl ? 'Replace cover' : 'Find Cover'}
+                </button>
+                {form.imageUrl && <button type="button" disabled={saving} onClick={() => selectCover('')}
+                  className="min-h-11 rounded-sm border border-field-border px-3 text-sm font-bold hover:bg-field disabled:opacity-50">Remove</button>}
+              </div>
+              {errors.imageUrl
+                ? <p role="alert" className="mt-1 text-sm text-link">{errors.imageUrl}</p>
+                : <p className="mt-1 text-xs text-muted">Enter any external HTTPS URL or find a MangaDex cover. Verify edition and usage rights.</p>}
+            </div>
             {field('mangaId', 'MangaDex ID (optional)', { hint: 'Metadata lookup and cover selection arrive in Phase 4.' })}
             <div>
               <p className={labelClass}>SKU</p>
@@ -196,6 +220,7 @@ export default function ProductEditorPage() {
           <Link to="/admin/products" className="inline-flex min-h-11 items-center rounded-sm border border-field-border px-5 font-bold hover:bg-field">Cancel</Link>
         </div>
       </form>
+      <CoverFinderDialog open={coverFinderOpen} onOpenChange={setCoverFinderOpen} onSelect={selectCover} />
     </>
   )
 }

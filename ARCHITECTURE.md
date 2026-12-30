@@ -1,5 +1,78 @@
 # Benko architecture and application-flow audit
 
+## Phase 3 implementation and verification addendum — 2026-12-30
+
+**This section reflects the current `0ffe81d` implementation and local verification.**
+The original audit below is a historical snapshot at `89bf38e`: its demo-auth,
+missing-CRUD, route, folder and readiness claims are **not current**. Keep it as
+the pre-Firebase baseline, not as a description of today's admin architecture.
+
+### Current boundaries and data flow
+
+- `src/features/auth/firebase.js` initializes Firebase Auth; `AuthContext.jsx`
+  follows token changes and reads the `admin: true` custom claim. Every other
+  account has the customer role. `AdminRoute.jsx` is a UX guard, not a write
+  authorization boundary. `firestore.rules` is the write/read authority.
+- `src/App.jsx` lazy-loads `/admin`, `/admin/products`,
+  `/admin/products/new`, `/admin/products/:id` and
+  `/admin/products/:id/edit`. `AdminLayout.jsx` and the overview placeholder
+  remain separate from the storefront. Phase 5 statistics are not populated.
+- `src/features/products/services/productService.js` reads products via
+  `getDoc`, bounded list queries, count aggregation and document cursors;
+  creates products with independent Firestore auto IDs and atomic SKU
+  reservations in `productSkus`; updates validated fields; and archives by
+  status instead of deleting. `productValidation.js` normalizes title/genres,
+  checks physical edition fields, parses PHP pesos to integer centavos, and
+  generates random SKUs. `createdAt`/`updatedAt` use server timestamps.
+- `src/features/admin/hooks/useAdminProducts.js` caches visited 10-item
+  cursor pages for the current search/filter key and invalidates after
+  archiving. The product editor provides manual create/edit and external HTTPS
+  image preview; the table supports view/edit/archive with confirmation and
+  errors. Search is a title prefix, or SKU prefix beginning `BK-`; genre is an
+  exact normalized match. Six composite indexes are declared in
+  `firestore.indexes.json`, and `firebase.json` points to both indexes and rules.
+- `src/features/auth/devAdminBypass.js` allows **UI access only** when
+  `import.meta.env.DEV`, `VITE_DEV_ADMIN_BYPASS=true`, and the browser hostname
+  is localhost/127.0.0.1/IPv6 loopback. It neither supplies an ID token nor
+  changes Firestore rules. `.env.local` is ignored by Git. The storefront still
+  reads its existing MangaDex/demo inventory; Firestore products do not feed
+  customer listings, carts or checkout yet. The Explore Manga scroll fix is
+  present in `HomePage.jsx`.
+
+### Verification record
+
+| Area | Status | Evidence / limitation |
+| --- | --- | --- |
+| Unit validation and SKU format | **Pass** | `node --test tests/productValidation.test.mjs`: 4 passed. |
+| Rules: public vs hidden reads; admin create/edit/archive; validation; atomic SKU reservation; duplicate/concurrent SKU; guest/customer mutation denial; immutable SKU/deletion denial | **Pass in emulator** | `npm run test:rules`: 6 tests passed using temporary Java 21, Firebase Firestore emulator and simulated admin/customer/guest tokens. No production data changed. |
+| Title/SKU prefix, status/genre filters, count and 10-product cursor paging | **Pass in emulator** | The emulator test executes equivalent Firestore query shapes over 12 seeded products. It does **not** invoke the browser service/UI or enforce production composite-index readiness. |
+| Local bypass and production exclusion | **Pass for prior browser smoke tests; source reviewed** | Before this verification, unauthenticated local-bypass write returned `permission-denied`; a production preview with the flag set redirected a guest to sign-in. The source and production build were checked again. |
+| Lint and production build | **Pass** | `npm run lint` and `npm run build` pass; Vite reports a bundle-size warning. |
+| Remote composite indexes | **Not ready** | Read-only `firebase firestore:indexes --project benko-4e0f0` returned **zero** composite indexes on 2026-12-30. The six declared indexes were not deployed during verification. Combined filters may fail until deployed and READY. |
+| Live admin end-to-end CRUD and deployed rule parity | **Unverified here** | User previously reported that CRUD worked; this session has no authenticated admin credentials and did not compare deployed rules or run browser CRUD against production. |
+| Firebase web/Auth configuration | **Partially verified** | Required `.env.local` variable names are present and ignored; hosting values, enabled auth providers, authorized domains and deployed rules were not independently inspected. See `FIREBASE_SETUP.md`. |
+
+### Phase 4 cover image integration
+
+The admin editor now includes `CoverFinderDialog.jsx`: a shadcn-style accessible
+native dialog with debounced MangaDex title search (10 results), volume-cover
+selection, loading/empty/error states, and broken-image fallbacks. It uses the
+existing MangaDex cache/search service and cover proxy for display, while saving
+the validated persistent MangaDex HTTPS cover URL—not metadata—to
+`products.imageUrl`. Manual HTTPS URLs remain supported, and admins can replace
+or remove the selected cover before saving. The customer storefront and CRUD
+authorization are unchanged. MangaDex cover metadata is fetched through the
+read-only `/api/mangadex/covers` proxy; no Storage or paid service is used.
+
+**Phase 4 checks:** lint and production build pass. UI cover search/selection
+was source-checked but live cover selection and Firestore persistence after a
+refresh remain unverified here because no authenticated admin session was
+available. The existing Phase 3 verification status above remains unchanged.
+
+**No dashboard statistics, storefront migration, Storage or paid services are
+included.** Firestore emulator tests do not prove deployed index availability or
+rule parity; do not treat the route bypass as authorization.
+
 Audit date: 2026-12-30. Scope: tracked application source, configuration, and project documentation at commit `89bf38e`.
 
 This is a source-based audit, not a deployed-browser or API penetration test. No application code was changed. Dependencies, build outputs, generated files, and development-skill datasets were excluded from inspection. Small read-only Node assertions verified product fallback, page limits, and image-size normalization. Deployment behavior described below is based on configuration, not a live deployment test.

@@ -22,8 +22,8 @@ the repository, or Vercel.
 
    Replace `YOUR_PROJECT_ID` with the Firebase **project ID** shown in Project
    settings. The repository intentionally contains no `.firebaserc` tying it to
-   your personal project. Required query indexes will be added with the inventory
-   queries in later phases; this step will not alter any existing indexes.
+    your personal project. Phase 3 query indexes are declared separately in
+    `firestore.indexes.json`; deploying rules alone does not deploy them.
    Firebase CLI login is for deploying rules; it does **not** give a browser
    customer admin access.
 
@@ -52,7 +52,7 @@ the repository, or Vercel.
 
 4. **Sign out and back in** on BENKO to obtain a refreshed ID token, then visit
    `/admin`. Without the claim, signed-in customers see an access-denied page.
-   The placeholder admin page is intentional until Phase 2.
+    The admin workspace is available after the claim refreshes.
 
 The script runs locally with Application Default Credentials and the
 `firebase-admin` **development dependency**. It is not imported by the web
@@ -136,3 +136,25 @@ only in Vite development mode on `localhost`/`127.0.0.1`; a production build
 does not accept it. It never grants a Firebase claim or bypasses Firestore
 Security Rules. To read or write products locally, still sign in with a real
 Firebase admin account. Never set this flag in Vercel.
+
+### Configuration checklist and verification (2026-12-30)
+
+- Configure Firebase web app `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`,
+  `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`,
+  `VITE_FIREBASE_MESSAGING_SENDER_ID` and `VITE_FIREBASE_APP_ID` in ignored
+  `.env.local` **and** the hosting environment. `VITE_FIREBASE_MEASUREMENT_ID`
+  is optional for Analytics. Firebase web configuration is public, but never
+  place Admin SDK credentials in Vite variables. The required local variable
+  names are present; hosting values were not inspected.
+- Enable the intended Firebase Authentication providers (email/password and/or
+  Google) and authorize the actual hosting domain in Firebase Auth settings.
+  Confirm the first admin's `admin: true` custom claim and refresh their sign-in
+  token. A route guard or local bypass cannot replace this claim.
+- Deploy `firestore.rules` to the correct Firebase project. The user previously
+  reported doing so; this check ran the **repository rules in the emulator**,
+  not a deployed-rule comparison. Check the console if the rules were changed.
+- **Index deployment remains outstanding:** a read-only `firebase firestore:indexes
+  --project benko-4e0f0` on 2026-12-30 returned zero composite indexes, versus
+  the six declared in `firestore.indexes.json`. Deploy after reviewing any
+  existing indexes, then wait for them to become READY. Single-field queries may
+  work before that; combined search, status and genre queries may fail.
