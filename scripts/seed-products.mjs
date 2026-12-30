@@ -7,6 +7,7 @@ import { getCoverUrl, toMangaMetadata } from '../src/features/manga/services/man
 const projectId = process.env.FIREBASE_PROJECT_ID
 const confirm = process.argv.includes('--confirm')
 const refreshDescriptions = process.argv.includes('--refresh-descriptions')
+const restock = process.argv.includes('--restock')
 const manifestId = 'benko-development-seed-v1'
 const manifestRef = () => getFirestore().collection('seedManifests').doc(manifestId)
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds))
@@ -143,8 +144,26 @@ async function refreshSeedDescriptions() {
   console.log(`Updated descriptions for ${updated} seeded products. No other products were changed.`)
 }
 
+async function restockSeedProducts() {
+  if (!projectId || !confirm) throw new Error('Usage: FIREBASE_PROJECT_ID=<project-id> node scripts/seed-products.mjs --restock --confirm')
+  initializeApp({ credential: applicationDefault(), projectId })
+  const db = getFirestore()
+  const manifest = await manifestRef().get()
+  if (!manifest.exists || manifest.data().state !== 'active') throw new Error('No active BENKO development seed manifest found.')
+  let updated = 0
+  for (const id of manifest.data().productIds ?? []) {
+    const ref = db.collection('products').doc(id)
+    const snapshot = await ref.get()
+    if (!snapshot.exists || snapshot.data().status !== 'active') continue
+    await ref.update({ stock: 10, updatedAt: Timestamp.now() })
+    updated += 1
+  }
+  console.log(`Restocked ${updated} active seeded products to 10 units each.`)
+}
+
 try {
-  if (refreshDescriptions) await refreshSeedDescriptions()
+  if (restock) await restockSeedProducts()
+  else if (refreshDescriptions) await refreshSeedDescriptions()
   else if (process.argv.includes('--cleanup')) await cleanup()
   else await seed()
 } catch (error) {
