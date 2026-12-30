@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet'
 import { useLocation, useNavigate } from 'react-router'
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '../../../components/ui/Carousel.jsx'
@@ -9,7 +9,6 @@ import CatalogCardSkeleton from '../components/CatalogCardSkeleton.jsx'
 import FeaturedCarousel from '../components/FeaturedCarousel.jsx'
 import Footer from '../components/Footer.jsx'
 import GenreFilter from '../components/GenreFilter.jsx'
-import ShoppingCart from '../../cart/components/ShoppingCart.jsx'
 import StoreHeader from '../components/StoreHeader.jsx'
 import StoreIcon from '../components/StoreIcon.jsx'
 import useStoreCatalog from '../hooks/useStoreCatalog.js'
@@ -166,15 +165,14 @@ function NewArrivals({ items, loading, renderCard }) {
   )
 }
 
-export default function HomePage({ openCart = false }) {
+export default function HomePage() {
   const location = useLocation()
   const navigate = useNavigate()
   const browsing = location.state?.browsing
   const [query, setQuery] = useState(browsing?.query ?? '')
   const [genre, setGenre] = useState(browsing?.genre ?? '')
   const [page, setPage] = useState(browsing?.page ?? 1)
-  const cartDialog = useRef(null)
-  const { user, items, itemCount, changeQuantity, addToCart } = useAuth()
+  const { user, items, itemCount, addToCart } = useAuth()
   const searching = Boolean(query.trim())
   const initial = useStoreCatalog('', '', 1)
   const catalog = useStoreCatalog(query, genre, page)
@@ -185,10 +183,6 @@ export default function HomePage({ openCart = false }) {
   const arrivals = initial.items.slice(0, arrivalsCount)
   const knownManga = new Map([...initial.items, ...catalog.items].map((manga) => [manga.id, manga]))
   const filteredPageCount = catalog.pageCount
-
-  useEffect(() => {
-    if (openCart) cartDialog.current?.showModal()
-  }, [openCart])
 
   function requestSignIn(from, intent) {
     navigate('/sign-in', { state: { from, intent, browsing: { query, genre, page } } })
@@ -244,10 +238,7 @@ export default function HomePage({ openCart = false }) {
         <meta name="description" content="Explore Benko’s catalog of physical manga volumes. Your next chapter starts here." />
       </Helmet>
       <StoreHeader manga={[...knownManga.values()]} itemCount={itemCount} openSearch={Boolean(location.state?.openSearch)}
-        onOpenCart={() => {
-          if (user) cartDialog.current.showModal()
-          else requestSignIn('/cart')
-        }} />
+        onOpenCart={() => navigate('/cart')} />
       <main id="main-content" tabIndex={-1} className="flex-1 scroll-mt-[var(--store-header-height,0px)]">
            <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} />
         <div className="store-container space-y-12 pt-8 pb-14 sm:space-y-16 sm:pt-12">
@@ -266,12 +257,6 @@ export default function HomePage({ openCart = false }) {
         </div>
       </main>
       <Footer />
-      {user && <ShoppingCart dialogRef={cartDialog}
-        onClose={openCart ? () => navigate('/', { replace: true, state: { browsing: { query, genre, page } } }) : undefined}
-        items={items.map((item) => {
-          return { ...item, manga: item.product, title: item.product.title || item.title || item.product.sku || 'Manga volume' }
-        })}
-        onQuantityChange={changeQuantity} />}
     </div>
   )
 }

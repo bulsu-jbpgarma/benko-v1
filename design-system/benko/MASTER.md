@@ -27,7 +27,7 @@ brand red for the period, with the period attached directly to the name.
 | Pagination | Circular 44px-minimum page buttons and pill-shaped previous/next controls; active page uses brand red with ink text for contrast; preserve centered positioning |
 | Product cards | Use `#1A1A1A` surfaces, `#303030` borders, large uncropped covers, `#D84040` prices, off-white medium-weight titles, muted title-case genre labels, and deep-red Buy now actions. Keep the borderless cart control and top-right heart control with 44px minimum hit areas |
 | Authentication | Use a full-height 60/40 split-screen: cinematic black branding panel on the left and a centered, borderless shadcn-style form on the right. Show BENKO. once on desktop and once above the form on mobile. Keep compact labels, rounded-lg fields/buttons, deep-red primary actions, outline Google action, muted descriptions, and visible accent focus/error states. |
-| Interaction | Featured carousel rotates automatically, pauses on hover or keyboard focus, and respects reduced motion. Use visible keyboard focus, labeled controls, search results feedback, and a native modal cart. |
+| Interaction | Featured carousel rotates automatically, pauses on hover or keyboard focus, and respects reduced motion. Use visible keyboard focus, labeled controls, search results feedback, and a dedicated cart page linked from the navbar. |
 
 Derived from the local UI/UX Pro Max `ui-reasoning.csv` E-commerce showcase
 pattern, `typography.csv` pairing 49, and `ux-guidelines.csv` entries on
@@ -63,7 +63,7 @@ hover transitions should name only transform, opacity, color, or borders.
 Hero artwork crossfades on opacity over 700ms while content stays stationary.
 Product cards use a restrained transform hover and no glow or bounce.
 
-Search modals and cart drawers should enter and exit with opacity plus a
+Search modals and any future cart drawers should enter and exit with opacity plus a
 compositor-friendly transform, staying below 500ms. Wishlist and add-to-cart
 actions use short press feedback rather than repeated entrance animations.
 Every motion must include a reduced-motion variant that removes positional
@@ -91,7 +91,7 @@ The navbar, homepage foundation, footer, auth screens, account pages, and cart
 use the same black/red tokens and solid charcoal surfaces. Preserve the
 cinematic hero artwork and blend its lower edge into the neutral background.
 Keep the split authentication composition, rotating artwork, compact shadcn
-fields, dialogs, drawers, pill genre filters, circular pagination, and folded
+fields, dialogs, the cart page, pill genre filters, circular pagination, and folded
 red price ribbon. Manga covers remain prominent and use `object-contain`.
 
 ## Cart, checkout, and order receipt
