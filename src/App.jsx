@@ -36,6 +36,9 @@ function ScrollToTop() {
 
     const timer = window.setTimeout(() => {
       document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+      if (window.location.pathname === pathname && window.location.hash === hash) {
+        window.history.replaceState(null, '', `${pathname}${window.location.search}`)
+      }
     }, 120)
     return () => window.clearTimeout(timer)
   }, [pathname, hash])

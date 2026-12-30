@@ -131,7 +131,7 @@ function CatalogPagination({ page, pageCount, disabled, onPageChange }) {
 function NewArrivals({ items, loading, renderCard }) {
   const hasSlides = loading || items.length > 0
   return (
-    <section aria-labelledby="new-arrivals" className="border-t border-border pt-5">
+    <section aria-labelledby="new-arrivals" className="pt-5">
       <Carousel aria-labelledby="new-arrivals" aria-busy={loading}>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
@@ -254,7 +254,7 @@ export default function HomePage({ openCart = false }) {
           else requestSignIn('/cart')
         }} />
       <main id="main-content" tabIndex={-1} className="flex-1 scroll-mt-[var(--store-header-height,0px)]">
-        <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} onShop={updateSearchInput} />
+        <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} />
         <div className="mx-auto max-w-7xl space-y-12 px-4 pt-8 pb-14 sm:space-y-16 sm:px-8 sm:pt-12">
           <NewArrivals items={arrivals} loading={initial.loading} renderCard={renderCard} />
           <CatalogShelf id="catalog" title="Explore manga"

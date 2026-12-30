@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import Skeleton from '../../../components/ui/Skeleton.jsx'
 import ProductCover, { CoverBackdrop } from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
@@ -6,7 +7,7 @@ import StoreIcon from './StoreIcon.jsx'
 const motionPreference = '(prefers-reduced-motion: reduce)'
 const rotationDelay = 4000
 
-export default function FeaturedCarousel({ products, loading, onShop }) {
+export default function FeaturedCarousel({ products, loading }) {
   const [active, setActive] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(motionPreference).matches)
   const [focused, setFocused] = useState(false)
@@ -37,7 +38,7 @@ export default function FeaturedCarousel({ products, loading, onShop }) {
     <section
       aria-label="Featured manga"
       aria-roledescription="carousel"
-      className="relative isolate overflow-hidden border-b border-border bg-surface"
+      className="relative isolate overflow-hidden bg-surface"
       onFocusCapture={(event) => {
         setFocused(event.target.matches('a:focus-visible, button:focus-visible'))
       }}
@@ -53,7 +54,7 @@ export default function FeaturedCarousel({ products, loading, onShop }) {
       </div>
       <div aria-roledescription={product ? 'slide' : undefined} role="group"
         aria-label={product ? `${active + 1} of ${slideCount}` : undefined}
-        className="relative grid sm:min-h-[max(30rem,calc(100svh-var(--store-header-height,0px)))] sm:grid-cols-2">
+        className="relative grid sm:min-h-[max(26rem,calc(100svh-var(--store-header-height,0px)-5rem))] sm:grid-cols-2">
         <div className="flex min-w-0 flex-col items-start justify-center px-5 py-8 sm:px-8 lg:pe-12 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))]">
           <p className="flex items-center gap-3 text-xs font-bold tracking-[.19em] text-link uppercase">
             <span aria-hidden="true" className="h-0.5 w-7 bg-accent" /> Featured manga
@@ -69,17 +70,30 @@ export default function FeaturedCarousel({ products, loading, onShop }) {
               </>
             ) : (
               <>
-                {product && <p className="text-xl leading-tight font-bold break-words sm:text-2xl">{product.title}</p>}
-                <p className="max-w-[38ch] break-words text-sm text-muted">
-                  {product?.authors.length ? `By ${product.authors.join(', ')}` : 'Physical manga volumes for your shelf.'}
+                {product && <p className="min-h-[2.25rem] text-xl leading-tight font-bold break-words sm:min-h-[3rem] sm:text-2xl">{product.title}</p>}
+                <p className="min-h-5 max-w-[38ch] break-words text-sm text-muted">
+                  {product?.authors.length ? `By ${product.authors.join(', ')}` : ''}
                 </p>
+                <div className="min-h-8 pt-1">
+                  {product?.genres?.length > 0 && <ul aria-label="Genres" className="flex flex-wrap gap-1.5">
+                    {product.genres.slice(0, 3).map((genre) => <li key={genre} className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted">{genre}</li>)}
+                  </ul>}
+                </div>
+                <div className="min-h-[4.5rem] pt-2">
+                  {product?.description && <p className="line-clamp-3 max-w-[48ch] text-sm leading-relaxed text-muted">{product.description}</p>}
+                </div>
               </>
             )}
           </div>
-          <a href="#catalog" onClick={product ? () => onShop(product.title) : undefined}
-            className="mt-6 inline-flex min-h-11 w-fit items-center gap-3 rounded-sm bg-action px-4 font-bold hover:bg-action-hover">
-            {product ? 'Find this series' : 'Browse manga'} <StoreIcon name="arrow" />
-          </a>
+          <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6">
+            <Link to={product ? `/products/${product.id}` : '#catalog'}
+              className="inline-flex min-h-11 items-center gap-3 rounded-sm bg-action px-4 font-bold hover:bg-action-hover">
+              {product ? 'View Details' : 'Explore Manga'} <StoreIcon name="arrow" />
+            </Link>
+            {product && <a href="#catalog" className="inline-flex min-h-11 items-center gap-3 rounded-sm border border-field-border px-4 font-bold text-muted hover:border-link hover:text-foreground">
+              Explore Manga
+            </a>}
+          </div>
         </div>
         <div className="relative isolate h-[clamp(23rem,112vw,35rem)] overflow-hidden sm:h-auto">
           {(loading || product) && (
