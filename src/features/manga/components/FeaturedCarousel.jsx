@@ -4,7 +4,6 @@ import Skeleton from '../../../components/ui/Skeleton.jsx'
 import ProductCover, { CoverBackdrop } from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
 import formatPrice from '../formatPrice.js'
-import { getProduct } from '../products.js'
 
 const motionPreference = '(prefers-reduced-motion: reduce)'
 const rotationDelay = 4000
@@ -15,7 +14,7 @@ export default function FeaturedCarousel({ products, loading }) {
   const [focused, setFocused] = useState(false)
   const slideCount = products.length
   const product = products[active]
-  const featuredProduct = product ? getProduct(product.id) : undefined
+  const featuredProduct = product
   const playing = !reducedMotion && !focused && slideCount > 1
 
   useEffect(() => {
@@ -118,7 +117,6 @@ export default function FeaturedCarousel({ products, loading }) {
                             before:[clip-path:polygon(100%_0,100%_100%,0_100%)]"
                         >
                           {formatPrice(featuredProduct.price)}
-                          {featuredProduct.demo && <span className="mt-1 block font-sans text-[.6rem] font-bold tracking-[.08em] uppercase">Sample price</span>}
                         </div>
                       )}
                     </>

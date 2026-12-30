@@ -5,7 +5,7 @@ import StoreIcon from './StoreIcon.jsx'
 
 export default function CatalogCard({ manga, product, quantity, onAdd, browsing, onDetails }) {
   const canAdd = product && quantity < product.stock
-  const details = `/products/${manga.id}`
+  const details = `/products/${product.id}`
   const state = { browsing }
 
   return (
@@ -38,11 +38,9 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
             <>
               <div className="space-y-0.5 text-muted">
                 <p className="text-sm">Vol. {product.volume} · {product.edition}</p>
-                {manga.cover && <p className="text-xs">Series cover · edition unverified</p>}
               </div>
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <p className="text-[28px] leading-none font-bold text-accent tabular-nums">{formatPrice(product.price)}</p>
-                {product.demo && <p className="text-xs text-muted">Sample price</p>}
               </div>
               <div className="relative z-10 flex min-w-0 gap-2">
                 <button type="button" disabled={!canAdd} onClick={(event) => { event.stopPropagation(); onAdd(product, manga.title) }}

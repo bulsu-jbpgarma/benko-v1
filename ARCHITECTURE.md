@@ -87,6 +87,26 @@ admin session; the existing emulator rule/query tests remain passing.
 **No storefront migration, Storage, sales, revenue, customer or order metrics
 are included.**
 
+### Phase 6 customer storefront integration
+
+The storefront catalog now reads only `products` documents with
+`status == 'active'` through `useStoreCatalog` and the product service. Search,
+normalized genre filtering, created-at sorting, 10-item pages, New Arrivals,
+featured slides, product detail routes, prices, stock and saved cover URLs all
+use Firestore product IDs and fields. MangaDex catalog/detail hooks are no
+longer used by customer pages.
+
+Cart entries now use Firestore product IDs and hydrate through
+`getActiveProductById`; stale, archived, draft, missing, or out-of-stock demo
+entries are discarded or quantity-clamped. Prices and stock are therefore
+re-read from Firestore when the cart hydrates, while the cart remains browser
+local and checkout remains a preview. Authentication intent replay also
+rehydrates the active Firestore product before adding.
+
+Phase 6 checks: lint and production build pass. Live admin-to-storefront
+verification, production query indexes, cart hydration against changed stock,
+and authenticated purchase flows remain unverified in this session.
+
 Audit date: 2026-12-30. Scope: tracked application source, configuration, and project documentation at commit `89bf38e`.
 
 This is a source-based audit, not a deployed-browser or API penetration test. No application code was changed. Dependencies, build outputs, generated files, and development-skill datasets were excluded from inspection. Small read-only Node assertions verified product fallback, page limits, and image-size normalization. Deployment behavior described below is based on configuration, not a live deployment test.

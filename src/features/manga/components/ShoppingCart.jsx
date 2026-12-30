@@ -35,9 +35,9 @@ export default function ShoppingCart({ dialogRef, items, onQuantityChange, onClo
       ) : (
         <>
           <ul className="divide-y divide-border px-5">
-            {items.map(({ product, quantity, manga, title: name }) => (
+            {items.map(({ product, quantity, title: name }) => (
               <li key={product.id} className="flex items-start gap-4 py-5">
-                <ProductCover manga={manga} className="w-14 shrink-0" />
+                <ProductCover manga={product} className="w-14 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="font-bold break-words">{name}</p>
                   <p className="text-sm text-muted">Vol. {product.volume} · {formatPrice(product.price)}</p>

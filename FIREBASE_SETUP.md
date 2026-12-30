@@ -157,4 +157,38 @@ Firebase admin account. Never set this flag in Vercel.
   --project benko-4e0f0` on 2026-12-30 returned zero composite indexes, versus
   the six declared in `firestore.indexes.json`. Deploy after reviewing any
   existing indexes, then wait for them to become READY. Single-field queries may
-  work before that; combined search, status and genre queries may fail.
+   work before that; combined search, status and genre queries may fail.
+
+## Development seed inventory
+
+`scripts/seed-products.mjs` is a Node/Admin SDK tool and is never bundled into
+the web app. It creates exactly 60 sample products: 20 series with three
+volumes each, 40 active well-stocked products, 10 active low-stock products,
+5 active out-of-stock products, 3 drafts and 2 archived products. Prices are
+integer PHP centavos from ₱350 to ₱1,200. It reuses the existing MangaDex
+query, metadata and cover URL helpers, caches each series, and spaces API
+requests to respect rate limits.
+
+Prerequisites are `FIREBASE_PROJECT_ID`, Google Application Default Credentials,
+and installed dependencies. Review the project ID carefully. The tool blocks
+duplicate seeds using `seedManifests/benko-development-seed-v1`; this marker is
+separate so product documents remain compatible with existing rules.
+
+After explicitly confirming that sample records should be inserted:
+
+```powershell
+$env:FIREBASE_PROJECT_ID = "YOUR_PROJECT_ID"
+gcloud auth application-default login
+npm run seed:products
+```
+
+After explicitly confirming cleanup, archive only the manifest's seeded
+products. Product documents and SKU reservations are never deleted:
+
+```powershell
+npm run cleanup:seeded-products
+```
+
+Both commands require their explicit `--confirm` package-script flag and refuse
+to run without the project ID, ADC, or expected manifest state. No seed or
+cleanup command was executed during development.

@@ -1,30 +1,46 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getCartProduct } from '../products.js'
+import { getActiveProductById } from '../../products/services/productService.js'
 
 const storageKey = 'benko-cart'
 
-function loadCart() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey)) ?? {}
-    return Object.fromEntries(Object.entries(saved).flatMap(([id, entry]) => {
-      const product = getCartProduct(id)
-      const quantity = typeof entry === 'number' ? entry : entry?.quantity
-      if (!product?.stock || !Number.isInteger(quantity) || quantity <= 0) return []
-      const title = typeof entry?.title === 'string' ? entry.title : ''
-      return [[product.id, { quantity: Math.min(quantity, product.stock), title }]]
-    }))
-  } catch {
-    return {}
-  }
-}
-
 export default function useCart() {
-  const [cart, setCart] = useState(loadCart)
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey)) ?? {}
+      return Object.fromEntries(Object.entries(saved).map(([id, entry]) => [id, {
+        quantity: typeof entry === 'number' ? entry : entry?.quantity,
+        title: typeof entry?.title === 'string' ? entry.title : '',
+        product: null,
+      }]))
+    } catch {
+      return {}
+    }
+  })
   const clearCart = useCallback(() => setCart({}), [])
 
   useEffect(() => {
+    let active = true
+    const ids = Object.keys(cart).filter((id) => !cart[id].product)
+    if (ids.length) {
+      Promise.all(ids.map(async (id) => [id, await getActiveProductById(id).catch(() => null)]))
+        .then((entries) => {
+          if (!active) return
+          setCart((current) => Object.fromEntries(entries.flatMap(([id, product]) => {
+            const entry = current[id]
+            if (!product || !entry?.quantity) return []
+            return [[id, { ...entry, quantity: Math.min(entry.quantity, product.stock), product }]]
+          }).filter(([, entry]) => entry.quantity > 0)))
+        })
+    }
+    return () => { active = false }
+  }, [cart])
+
+  useEffect(() => {
     try {
-      if (Object.keys(cart).length) localStorage.setItem(storageKey, JSON.stringify(cart))
+      const persisted = Object.fromEntries(Object.entries(cart).map(([id, entry]) => [id, {
+        quantity: entry.quantity, title: entry.title,
+      }]))
+      if (Object.keys(persisted).length) localStorage.setItem(storageKey, JSON.stringify(persisted))
       else localStorage.removeItem(storageKey)
     } catch {
       // The cart still works in memory when storage is unavailable.
@@ -36,13 +52,13 @@ export default function useCart() {
       const entry = current[product.id]
       const quantity = Math.max(0, Math.min((entry?.quantity ?? 0) + difference, product.stock))
       const next = { ...current }
-      if (quantity) next[product.id] = { quantity, title: title ?? entry?.title ?? '' }
+      if (quantity) next[product.id] = { quantity, title: title ?? entry?.title ?? '', product }
       else delete next[product.id]
       return next
     })
   }
 
-  const items = Object.entries(cart).map(([id, entry]) => ({ product: getCartProduct(id), ...entry }))
+  const items = Object.entries(cart).filter(([, entry]) => entry.product).map(([, entry]) => entry)
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
 
   return { items, itemCount, changeQuantity, clearCart }

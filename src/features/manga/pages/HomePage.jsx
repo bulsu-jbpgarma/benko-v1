@@ -12,9 +12,8 @@ import GenreFilter from '../components/GenreFilter.jsx'
 import ShoppingCart from '../components/ShoppingCart.jsx'
 import StoreHeader from '../components/StoreHeader.jsx'
 import StoreIcon from '../components/StoreIcon.jsx'
-import useMangaCatalog from '../hooks/useMangaCatalog.js'
-import { getProduct } from '../products.js'
-import { mangaPageSize } from '../services/mangaDex.js'
+import useStoreCatalog from '../hooks/useStoreCatalog.js'
+import { productPageSize } from '../../products/productValidation.js'
 
 const gridClass = 'grid auto-rows-fr grid-cols-1 gap-(--catalog-gap) min-[350px]:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5'
 const reservedGridHeight = 'calc(var(--catalog-rows) * var(--catalog-card-height, 28rem) + (var(--catalog-rows) - 1) * var(--catalog-gap))'
@@ -32,7 +31,7 @@ function CatalogShelf({ id, title, items, loading, error, retry, empty, filtered
   const gridArea = useRef(null)
   const grid = useRef(null)
   const showEmpty = !loading && !error && items.length === 0
-  const measureFullGrid = !filtered && !loading && !error && items.length === mangaPageSize
+  const measureFullGrid = !filtered && !loading && !error && items.length === productPageSize
 
   useLayoutEffect(() => {
     if (!measureFullGrid) return
@@ -73,9 +72,9 @@ function CatalogShelf({ id, title, items, loading, error, retry, empty, filtered
         className="flex flex-col [--catalog-gap:0.75rem] [--catalog-rows:10]
           min-[350px]:[--catalog-rows:5] sm:[--catalog-gap:1.25rem] lg:[--catalog-rows:3] xl:[--catalog-rows:2]">
         <p role="status" className={showEmpty ? 'grid flex-1 place-items-center p-4 text-center text-muted' : 'sr-only'}>
-          {loading ? 'Loading manga…' : error ? '' : items.length ? `${items.length} ${items.length === 1 ? 'title' : 'titles'} found.` : empty}
+          {loading ? 'Loading products…' : error ? '' : items.length ? `${items.length} ${items.length === 1 ? 'product' : 'products'} found.` : empty}
         </p>
-        {loading && <ShelfSkeleton className={gridClass} count={mangaPageSize} />}
+        {loading && <ShelfSkeleton className={gridClass} count={productPageSize} />}
         {error && (
           <div className="rounded-sm border border-border bg-surface p-4">
             <p role="alert">{error}</p>
@@ -180,20 +179,15 @@ export default function HomePage({ openCart = false }) {
   const cartDialog = useRef(null)
   const { user, items, itemCount, changeQuantity, addToCart } = useAuth()
   const searching = Boolean(query.trim())
-  const initial = useMangaCatalog()
-  const browse = useMangaCatalog('', !searching && page > 1, page)
-  const search = useMangaCatalog(query, searching)
-  const catalog = searching ? search : page > 1 ? browse : initial
-  const matching = !searching && genre ? catalog.items.filter((manga) => manga.genres.includes(genre)) : catalog.items
+  const initial = useStoreCatalog('', '', 1)
+  const catalog = useStoreCatalog(query, genre, page)
+  const matching = catalog.items
   const emptyMessage = searching
     ? 'No books found.'
     : genre ? 'No books added yet.' : 'No manga are available to display.'
-  const arrivals = [...initial.items].sort((first, second) => {
-    const storeArrival = Number(Boolean(getProduct(second.id)?.newArrival)) - Number(Boolean(getProduct(first.id)?.newArrival))
-    return storeArrival || second.createdAt - first.createdAt
-  }).slice(0, arrivalsCount)
+  const arrivals = initial.items.slice(0, arrivalsCount)
   const knownManga = new Map([...initial.items, ...catalog.items].map((manga) => [manga.id, manga]))
-  const filteredPageCount = genre ? Math.max(1, Math.ceil(matching.length / mangaPageSize)) : catalog.pageCount
+  const filteredPageCount = catalog.pageCount
 
   useEffect(() => {
     if (openCart) cartDialog.current?.showModal()
@@ -225,10 +219,9 @@ export default function HomePage({ openCart = false }) {
     setPage(1)
   }
 
-  function renderCard(manga) {
-    const product = getProduct(manga.id)
-    const quantity = items.find((item) => item.product.id === product?.id)?.quantity ?? 0
-    return <CatalogCard manga={manga} product={product} quantity={quantity} browsing={{ query, genre, page }}
+  function renderCard(product) {
+    const quantity = items.find((item) => item.product.id === product.id)?.quantity ?? 0
+    return <CatalogCard manga={product} product={product} quantity={quantity} browsing={{ query, genre, page }}
       onAdd={(item, title) => {
         if (!user) {
           const { pathname, search, hash } = window.location
@@ -259,7 +252,7 @@ export default function HomePage({ openCart = false }) {
           else requestSignIn('/cart')
         }} />
       <main id="main-content" tabIndex={-1} className="flex-1 scroll-mt-[var(--store-header-height,0px)]">
-        <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} />
+           <FeaturedCarousel products={initial.items.slice(0, 5)} loading={initial.loading} />
         <div className="mx-auto max-w-7xl space-y-12 px-4 pt-8 pb-14 sm:space-y-16 sm:px-8 sm:pt-12">
           <NewArrivals items={arrivals} loading={initial.loading} renderCard={renderCard} />
           <CatalogShelf id="catalog" title="Explore manga"
@@ -279,8 +272,7 @@ export default function HomePage({ openCart = false }) {
       {user && <ShoppingCart dialogRef={cartDialog}
         onClose={openCart ? () => navigate('/', { replace: true, state: { browsing: { query, genre, page } } }) : undefined}
         items={items.map((item) => {
-          const manga = knownManga.get(item.product.mangaId)
-          return { ...item, manga, title: manga?.title || item.title || item.product.sku || 'Manga volume' }
+          return { ...item, manga: item.product, title: item.product.title || item.title || item.product.sku || 'Manga volume' }
         })}
         onQuantityChange={changeQuantity} />}
     </div>

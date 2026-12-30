@@ -15,7 +15,7 @@ import { toast } from 'sonner'
 import { AuthContext } from './authContext.js'
 import { auth } from '../firebase.js'
 import useCart from '../../manga/hooks/useCart.js'
-import { getCartProduct } from '../../manga/products.js'
+import { getActiveProductById } from '../../products/services/productService.js'
 
 function publicUser(firebaseUser, role = 'customer') {
   if (!firebaseUser) return null
@@ -82,9 +82,10 @@ export function AuthProvider({ children }) {
     return true
   }
 
-  function completeSignIn(intent) {
-    const added = intent?.type === 'add-to-cart' && typeof intent.productId === 'string'
-      && addToCart(getCartProduct(intent.productId), intent.quantity ?? 1, intent.title)
+  async function completeSignIn(intent) {
+    const product = intent?.type === 'add-to-cart' && typeof intent.productId === 'string'
+      ? await getActiveProductById(intent.productId).catch(() => null) : null
+    const added = product && addToCart(product, intent.quantity ?? 1, intent.title)
     if (!added) toast.success('Signed in successfully.', { toasterId: 'storefront' })
   }
 
@@ -100,19 +101,19 @@ export function AuthProvider({ children }) {
     signIn: async (email, password, remember, intent) => {
       await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence)
       const credential = await signInWithEmailAndPassword(auth, email, password)
-      completeSignIn(intent)
+      await completeSignIn(intent)
       return credential.user
     },
     signUp: async (email, password, intent) => {
       await setPersistence(auth, browserLocalPersistence)
       const credential = await createUserWithEmailAndPassword(auth, email, password)
-      completeSignIn(intent)
+      await completeSignIn(intent)
       return credential.user
     },
     signInWithGoogle: async (remember, intent) => {
       await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence)
       const credential = await signInWithPopup(auth, new GoogleAuthProvider())
-      completeSignIn(intent)
+      await completeSignIn(intent)
       return credential.user
     },
     signOut: async () => {
