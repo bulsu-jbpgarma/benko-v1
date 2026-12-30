@@ -26,6 +26,9 @@ export default function Footer() {
           <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-muted">
             A manga bookstore for collectors and first-time fans. Find your next favorite series for your shelf.
           </p>
+          <p className="mt-3 max-w-[60ch] text-xs leading-relaxed text-muted">
+            Benko is a personal e-commerce side project built for learning and demonstration purposes. All displayed products are for demonstration only and are not available for actual purchase. Product artwork and trademarks belong to their respective owners.
+          </p>
         </section>
 
         <nav aria-labelledby="footer-explore">

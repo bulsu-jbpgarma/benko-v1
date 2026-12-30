@@ -96,6 +96,14 @@ red price ribbon. Manga covers remain prominent and use `object-contain`.
 
 ## Cart, checkout, and order receipt
 
+Benko is a personal e-commerce side project for learning and demonstration
+only, not an actual commercial store. Displayed products are not available
+for purchase. A dismissible announcement banner appears above the storefront
+navbar on a new browser session, uses sessionStorage to avoid repeating during
+that session, auto-dismisses after five seconds, and respects reduced motion.
+Checkout, confirmation, and the footer repeat concise demonstration-only
+disclaimers; these notices do not alter order logic.
+
 `/cart` is a public shopping cart page (checkout requires sign-in); `/checkout`
 and `/orders/:orderId/confirmation` require Firebase authentication. The
 shared Cart → Checkout → Confirmation progress indicator is informational,
@@ -146,6 +154,23 @@ static; quantity/action press feedback uses short reduced-motion-safe CSS.
 Unavailable cart entries remain visible for removal. A hosted Vercel backend,
 configured fee and deployed rules are required before live placement can work;
 local Vite preview alone does not host `/api/orders`.
+
+### Minor Change Policy
+
+For minor UI and styling changes:
+- Implement only the requested changes.
+- Do not run full test suites, lint checks, or production builds unless explicitly requested.
+- Do not create new test files.
+- Do not perform unrelated audits or refactoring.
+- Do not introduce unnecessary dependencies.
+- Update only relevant sections of MASTER.md.
+- Keep implementation reports short and concise.
+
+This policy applies to colors, typography, spacing, alignment, banners, notices,
+labels, button styling, simple animations, and small layout adjustments.
+Perform only lightweight checks of affected code. Reserve comprehensive testing
+for major features, authentication, database operations, security, order
+processing, inventory management, and production deployment.
 
 ## Customer account and addresses
 
@@ -199,6 +224,38 @@ order creation require separate verification. Without these, Place Order
 remains disabled and order management may return configuration or index
 errors. Legacy `placed` orders can be managed but lack new
 shippingAddress/name-search fields; use their original contact snapshot.
+
+## Deployment configuration
+
+The intended deployment is the existing Vercel project serving
+`https://benko-v2.vercel.app`. The domain currently responds from Vercel, but
+the repository has no local `.vercel` project-link metadata; verify the
+project name and connected Git repository in the Vercel dashboard before
+deploying or pushing `main`.
+
+Configure these variables in the Vercel project dashboard under **Settings →
+Environment Variables**, for the **Production** environment (and Preview if
+preview order testing is explicitly desired):
+
+- `FIREBASE_PROJECT_ID`: `benko-4e0f0`
+- `FIREBASE_CLIENT_EMAIL`: the Firebase service-account client email
+- `FIREBASE_PRIVATE_KEY`: the Firebase service-account private key, stored only
+  as a Vercel encrypted server variable; preserve newline escapes as required
+  by the deployment input
+- `ORDER_SHIPPING_FEE_CENTAVOS`: `0`
+
+Use Firebase Console → **Project settings → Service accounts → Firebase
+Admin SDK** to create or select a service account key, then copy only its
+client email and private key into Vercel. Do not commit the JSON key, paste
+credentials into source files or chat, expose them through `VITE_` variables,
+or add them to GitHub or this document. Rotate and revoke any key that is
+accidentally exposed.
+
+After saving the variables, redeploy the Vercel project so the Node.js
+functions receive them. Confirm `/api/orders` reports `available: true` and
+`shippingFee: 0` from the deployed domain before enabling live demonstration
+checkout. This remains simulated COD only: no payment or shipping APIs are
+used, no money is collected, and no physical products are delivered.
 
 ## Admin workspace
 

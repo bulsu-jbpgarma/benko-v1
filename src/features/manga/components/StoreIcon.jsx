@@ -11,6 +11,7 @@ const paths = {
   menu: 'M4 6h16M4 12h16M4 18h16',
   'arrow-up': 'M12 19V5m-6 6 6-6 6 6',
   heart: 'M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.6Z',
+  info: 'M12 16v-4m0-4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
 }
 
 export default function StoreIcon({ name, className = 'size-5 shrink-0' }) {

@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback } from '../../../components/ui/Avatar.jsx'
 import { useAuth } from '../../auth/context/useAuth.js'
 import ProductCover from './ProductCover.jsx'
 import StoreIcon from './StoreIcon.jsx'
+import AnnouncementBanner from './AnnouncementBanner.jsx'
 
 const links = [
   ['#home', 'Home'],
@@ -189,6 +190,8 @@ export default function StoreHeader({ itemCount, onOpenCart, onOpenSearch, openS
   }
 
   return (
+    <>
+    <AnnouncementBanner />
     <header ref={headerRef} className="sticky top-0 z-30 h-16 bg-chrome/95 backdrop-blur-sm">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-background focus:p-3">Skip to content</a>
       <div className="store-container flex h-full items-center gap-6">
@@ -245,5 +248,6 @@ export default function StoreHeader({ itemCount, onOpenCart, onOpenSearch, openS
       </nav>}
       <SearchModal open={searchOpen} query={query} onQueryChange={setQuery} manga={manga} onClose={() => { setSearchOpen(false); searchButtonRef.current?.focus() }} onSelect={selectSearchResult} />
     </header>
+    </>
   )
 }

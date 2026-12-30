@@ -11,6 +11,7 @@ import Footer from '../../manga/components/Footer.jsx'
 import formatPrice from '../../manga/formatPrice.js'
 import { loadAddresses, loadProfile, saveAddress, setDefaultAddress } from '../../auth/services/accountService.js'
 import { getCheckoutConfig, placeOrder } from '../services/orderService.js'
+import { Alert } from '../../../components/ui/Alert.jsx'
 
 const fields = [
   ['email', 'Email address', 'email', 'email', 254], ['phone', 'Phone number', 'tel', 'tel', 20],
@@ -123,6 +124,7 @@ export default function CheckoutPage() {
     <main id="main-content" className="store-container flex-1 py-8 sm:py-12">
       <CheckoutProgress current="Checkout" />
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-semibold">Checkout</h1><Link to="/cart" className="text-sm text-link underline underline-offset-4">Return to cart</Link></div>
+      <Alert className="mb-6">This is a simulated checkout. No actual payment will be collected, and no physical products will be shipped. Please use fictional contact and shipping information.</Alert>
       <form id="checkout-form" onSubmit={submit} noValidate className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,13fr)_minmax(18rem,7fr)]">
         <div className="min-w-0 space-y-6">
           {addresses.length > 0 && <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">

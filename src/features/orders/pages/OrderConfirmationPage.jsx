@@ -60,6 +60,7 @@ export default function OrderConfirmationPage({ history = false }) {
               <section className="rounded-xl border border-border bg-surface p-5 sm:p-6"><h2 className="text-xl font-semibold">Payment</h2>
                 <p className="mt-3 text-sm text-muted">{order.paymentMethod === 'cod' ? 'Cash on Delivery (demo)' : order.paymentMethod} · {order.paymentStatus === 'unpaid' ? 'Unpaid; no electronic payment processed' : order.paymentStatus}</p>
               </section>
+              <p className="text-sm text-muted">This order was created for demonstration purposes only. No payment or delivery will take place.</p>
             </div>
             <OrderSummary subtotal={order.subtotal} shippingFee={order.shippingFee} total={order.total}>
               <Link to="/" className="motion-press mt-5 flex min-h-11 items-center justify-center rounded-md bg-action px-4 font-semibold hover:bg-action-hover">Continue shopping</Link>
