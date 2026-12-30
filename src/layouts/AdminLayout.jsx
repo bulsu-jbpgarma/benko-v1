@@ -71,7 +71,7 @@ export default function AdminLayout() {
       {mobileOpen && <button type="button" aria-label="Close admin menu" onClick={closeMobile}
         className="fixed inset-0 z-40 bg-black/75 lg:hidden" />}
       <aside ref={sidebar} id="admin-sidebar" aria-label="Admin sidebar"
-        className={`${mobileOpen ? 'flex' : 'hidden'} fixed inset-y-0 start-0 z-50 w-64 flex-col border-e border-border bg-surface lg:sticky lg:top-0 lg:flex lg:h-svh lg:shrink-0 ${collapsed ? 'lg:w-[4.75rem]' : 'lg:w-60'}`}>
+        className={`${mobileOpen ? 'flex' : 'hidden'} fixed inset-y-0 start-0 z-50 w-64 flex-col border-e border-border bg-chrome lg:sticky lg:top-0 lg:flex lg:h-svh lg:shrink-0 ${collapsed ? 'lg:w-[4.75rem]' : 'lg:w-60'}`}>
         <div className={`flex min-h-20 items-center justify-between border-b border-border px-4 ${collapsed ? 'lg:flex-col lg:justify-center lg:px-1' : ''}`}>
           <Link to="/admin" onClick={closeMobile} aria-label="BENKO admin overview"
             className="font-display text-3xl leading-none font-extrabold tracking-[.02em] uppercase">

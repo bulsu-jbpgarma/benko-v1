@@ -5,17 +5,18 @@
 @theme {
   --font-sans: 'Barlow', system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
-  --color-background: #100e0e;
-  --color-surface: #191515;
-  --color-field: #222020;
-  --color-border: #413636;
-  --color-field-border: #726565;
-  --color-foreground: #fff7f5;
-  --color-muted: #beb1af;
-  --color-accent: #ff4935;
-  --color-link: #ff796a;
-  --color-action: #cc2619;
-  --color-action-hover: #ab1e14;
+  --color-background: #101010;
+  --color-chrome: #151515;
+  --color-surface: #1a1a1a;
+  --color-field: #242424;
+  --color-border: #303030;
+  --color-field-border: #303030;
+  --color-foreground: #eeeeee;
+  --color-muted: #a3a3a3;
+  --color-accent: #d84040;
+  --color-link: #d84040;
+  --color-action: #8e1616;
+  --color-action-hover: #741212;
   --animate-featured-cover: featured-cover 300ms ease-out;
 
   @keyframes featured-cover {

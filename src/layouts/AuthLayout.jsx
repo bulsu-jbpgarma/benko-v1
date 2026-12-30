@@ -4,7 +4,7 @@ export default function AuthLayout({ children }) {
   return (
     <main
       className="grid min-h-svh grid-cols-[minmax(0,26rem)] content-center justify-center gap-7
-        bg-[radial-gradient(ellipse_at_20%_62%,#30130e,transparent_68%)] p-[clamp(1.25rem,5vw,5rem)]
+        bg-[radial-gradient(ellipse_at_20%_62%,#242424,transparent_68%)] p-[clamp(1.25rem,5vw,5rem)]
         min-[760px]:grid-cols-[minmax(0,31rem)_minmax(20rem,25rem)] min-[760px]:gap-[clamp(2rem,8vw,8rem)]"
     >
       <header className="max-w-[34rem] self-center">
