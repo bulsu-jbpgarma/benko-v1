@@ -26,7 +26,7 @@ brand red for the period, with the period attached directly to the name.
 | Genre filters | Pill-shaped (`rounded-full`); active filters use action red with off-white text, inactive filters use neutral field surfaces and muted text |
 | Pagination | Circular 44px-minimum page buttons and pill-shaped previous/next controls; active page uses brand red with ink text for contrast; preserve centered positioning |
 | Product cards | Use `#1A1A1A` surfaces, `#303030` borders, large uncropped covers, `#D84040` prices, off-white titles, and deep-red Buy now actions. Keep the borderless cart control and top-right heart control with 44px minimum hit areas |
-| Authentication | Preserve the split-screen Benko composition and original display typography. Use shadcn-style compact fields, labels, outline separators, red primary actions, outline secondary actions, muted descriptions, and visible accent focus/error states. Password visibility controls use accessible eye/eye-off icons. |
+| Authentication | Use a full-height 60/40 split-screen: cinematic black branding panel on the left and a centered, borderless shadcn-style form on the right. Show BENKO. once on desktop and once above the form on mobile. Keep compact labels, rounded-lg fields/buttons, deep-red primary actions, outline Google action, muted descriptions, and visible accent focus/error states. |
 | Interaction | Featured carousel rotates every six seconds, pauses on hover or keyboard focus, and respects reduced motion. Use visible keyboard focus, labeled controls, search results feedback, and a native modal cart. |
 
 Derived from the local UI/UX Pro Max `ui-reasoning.csv` E-commerce showcase
@@ -46,6 +46,13 @@ padding by default and `2rem` from the `sm` breakpoint upward. The navbar
 background remains full-width, while its inner content uses this container so
 the BENKO. wordmark and shopping controls align with the product grid. Do not
 add component-specific margins or alternate container widths.
+
+Authentication branding keeps the logo, YOUR NEXT CHAPTER., and subtitle
+stationary while artwork backgrounds crossfade behind them every 5–7 seconds.
+Use 20–30px blur, a neutral black readability overlay, no visible blur edges,
+and a black fallback when artwork is unavailable. Respect reduced motion and
+never add a request solely for the auth background. Hide the branding panel on
+mobile and keep the form accessible at all widths.
 
 ## Color and surface rules
 

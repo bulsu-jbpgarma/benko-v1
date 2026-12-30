@@ -129,7 +129,7 @@ export default function AuthForm({ signingUp }) {
         <meta name="description" content={signingUp ? 'Create a Benko account to shop physical manga volumes.' : 'Sign in to your Benko account.'} />
       </Helmet>
       <section
-        className="min-w-0 self-center rounded-lg border border-border bg-linear-145 from-surface to-background p-[clamp(1.25rem,3vw,2.5rem)] shadow-xl/20"
+        className="min-w-0"
         aria-labelledby="auth-title"
       >
         <h2
@@ -138,10 +138,12 @@ export default function AuthForm({ signingUp }) {
         ref={titleRef}
         tabIndex={-1}
       >
-        {signingUp ? <>Create an <span className="text-accent">account</span></> : <>Sign <span className="text-accent">in</span></>}
+        {signingUp ? <>Create an <span className="text-accent">account</span></> : 'Welcome back!'}
       </h2>
       <p className="mt-2 mb-5 text-muted">
-        {signingUp ? 'Start your next manga adventure.' : 'Welcome back, manga reader.'}
+        <Link replace state={location.state} className="text-link underline underline-offset-2" to={signingUp ? '/sign-in' : '/sign-up'}>
+          {signingUp ? 'Already have an account? Sign in' : 'Don’t have an account? Sign up'}
+        </Link>
       </p>
       {location.state?.intent?.type === 'add-to-cart' && (
         <p className="mb-4 text-link">Please sign in to add items to your cart.</p>
@@ -210,14 +212,8 @@ export default function AuthForm({ signingUp }) {
         Continue with Google
       </button>
 
-      <p className="mt-3 text-center text-sm text-muted">
-        {signingUp ? 'Already have an account?' : 'New here?'}{' '}
-        <Link replace state={location.state} className="inline-flex min-h-11 items-center text-link underline underline-offset-2" to={signingUp ? '/sign-in' : '/sign-up'}>
-          {signingUp ? 'Sign in' : 'Create an account'}
-        </Link>
-      </p>
-      <div className="border-t border-border pt-3 text-center text-[.8125rem] text-muted">
-        <p id="auth-preview">Sign in securely with Firebase Authentication.</p>
+      <div className="pt-3 text-center text-[.8125rem] text-muted">
+        <p id="auth-preview" className="sr-only">Authentication form</p>
         <p className="mt-2 text-link empty:mt-0" role="status">{message}</p>
       </div>
       </section>
