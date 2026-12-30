@@ -7,8 +7,8 @@ import StoreIcon from '../features/manga/components/StoreIcon.jsx'
 
 const navItemClass = 'flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-bold hover:bg-field focus-visible:outline-offset-[-2px]'
 const navItems = [
-  { to: '/admin', label: 'Overview', number: '01', end: true },
-  { to: '/admin/products', label: 'Products', number: '02', end: false },
+  { to: '/admin', label: 'Overview', number: '01', end: true, icon: 'arrow-up' },
+  { to: '/admin/products', label: 'Products', number: '02', end: false, icon: 'bag' },
 ]
 const futureItems = ['Inventory', 'Orders', 'Customers', 'Settings']
 
@@ -91,12 +91,12 @@ export default function AdminLayout() {
 
         <nav aria-label="Admin sections" className="flex-1 space-y-1 overflow-y-auto p-3">
           <div className={`px-3 py-3 ${labelClass}`}><p className="font-display text-lg font-bold uppercase">Admin Workspace</p><p className="mt-0.5 text-[.6875rem] tracking-[.18em] text-muted uppercase">Management</p></div>
-          {navItems.map(({ to, label, number, end }) => (
+          {navItems.map(({ to, label, end, icon }) => (
             <NavLink key={to} to={to} end={end} onClick={closeMobile} title={collapsed ? label : undefined}
               className={({ isActive }) => `${navItemClass} ${isActive ? 'bg-field text-foreground' : 'text-muted'} ${collapsed ? 'lg:justify-center lg:px-1' : ''}`}>
               {({ isActive }) => (
                 <>
-                  <span aria-hidden="true" className={`w-6 shrink-0 font-display text-lg font-bold ${isActive ? 'text-accent' : 'text-muted'}`}>{number}</span>
+                   <StoreIcon name={icon} className={`size-4 shrink-0 ${isActive ? 'text-accent' : 'text-muted'}`} />
                   <span className={labelClass}>{label}</span>
                 </>
               )}

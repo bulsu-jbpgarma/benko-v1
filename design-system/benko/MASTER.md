@@ -33,3 +33,14 @@ Catalog cards reserve a 2:3 cover area through loading and missing-image
 states. MangaDex artwork represents the series; an edition-specific product
 cover needs separate verification. Entries without a local SKU use a sample
 price in the demo cart.
+
+## Admin workspace
+
+The admin uses a compact shadcn-style dashboard shell: a collapsible
+approximately 240px sidebar, solid dark surfaces, subtle borders, and
+responsive 12-column content panels. Use Barlow Condensed for dashboard
+headings and Barlow for labels and controls. Inventory numbers stay neutral
+off-white; green, amber, and red are reserved for meaningful stock chart
+segments and status indicators. Do not invent sales, revenue, customer, order,
+or trend metrics when Firestore does not provide them. Unimplemented sidebar
+modules remain visibly unavailable rather than appearing interactive.
