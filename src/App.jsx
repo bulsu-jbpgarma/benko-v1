@@ -1,10 +1,6 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import Toaster from './components/ui/Sonner.jsx'
-import AdminLayout from './layouts/AdminLayout.jsx'
-import OverviewPage from './features/admin/pages/OverviewPage.jsx'
-import ProductsPage from './features/admin/pages/ProductsPage.jsx'
-import ProductEditorPlaceholder from './features/admin/pages/ProductEditorPlaceholder.jsx'
 import AuthForm from './features/auth/components/AuthForm.jsx'
 import AdminRoute from './features/auth/components/AdminRoute.jsx'
 import ProtectedRoute from './features/auth/components/ProtectedRoute.jsx'
@@ -14,6 +10,12 @@ import HomePage from './features/manga/pages/HomePage.jsx'
 import ProductDetailsPage from './features/manga/pages/ProductDetailsPage.jsx'
 import NotFoundPage from './features/manga/pages/NotFoundPage.jsx'
 import CheckoutPage from './features/manga/pages/CheckoutPage.jsx'
+
+const AdminLayout = lazy(() => import('./layouts/AdminLayout.jsx'))
+const OverviewPage = lazy(() => import('./features/admin/pages/OverviewPage.jsx'))
+const ProductsPage = lazy(() => import('./features/admin/pages/ProductsPage.jsx'))
+const ProductEditorPage = lazy(() => import('./features/admin/pages/ProductEditorPage.jsx'))
+const ProductViewPage = lazy(() => import('./features/admin/pages/ProductViewPage.jsx'))
 
 const legacyRoutes = { '#home': '/', '#sign-in': '/sign-in', '#sign-up': '/sign-up' }
 
@@ -68,11 +70,12 @@ export default function App() {
           <Route path="/cart" element={<ProtectedRoute><HomePage openCart /></ProtectedRoute>} />
           <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
           <Route path="/admin" element={<AdminRoute />}>
-            <Route element={<AdminLayout />}>
+            <Route element={<Suspense fallback={<main role="status" className="p-8 text-muted">Loading admin workspace…</main>}><AdminLayout /></Suspense>}>
               <Route index element={<OverviewPage />} />
               <Route path="products" element={<ProductsPage />} />
-              <Route path="products/new" element={<ProductEditorPlaceholder />} />
-              <Route path="products/:id/edit" element={<ProductEditorPlaceholder />} />
+              <Route path="products/new" element={<ProductEditorPage />} />
+              <Route path="products/:id" element={<ProductViewPage />} />
+              <Route path="products/:id/edit" element={<ProductEditorPage />} />
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />

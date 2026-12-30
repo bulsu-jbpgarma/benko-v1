@@ -211,7 +211,12 @@ export default function HomePage({ openCart = false }) {
   function changePage(number) {
     if (number === page) return
     setPage(number)
-    document.getElementById('catalog')?.focus()
+    const heading = document.getElementById('catalog')
+    heading?.focus({ preventScroll: true })
+    heading?.scrollIntoView({
+      block: 'start',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
   }
 
   function changeGenre(value) {

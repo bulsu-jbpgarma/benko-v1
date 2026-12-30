@@ -99,5 +99,40 @@ effect on the real database **after deployment**; retest after any rules change.
   server-maintained timestamps. No profile contains a role; the admin claim
   comes only from a trusted Admin SDK process. Unspecified paths are denied.
 
-Phase 1 does not migrate the storefront or create product forms; existing demo
-inventory remains in use until the coordinated Phase 6 migration.
+The customer storefront still uses demo inventory until the coordinated
+Phase 6 migration.
+
+## Phase 3: inventory management
+
+The admin product list, editor and archive action now use Firestore. Before using
+every search/genre/status combination, check **Firestore Database → Indexes**:
+`firestore.indexes.json` declares the product query indexes. If this is a new
+database with no unrelated custom indexes, deploy them from the project folder:
+
+```powershell
+npx.cmd firebase-tools deploy --only firestore:indexes --project benko-4e0f0
+```
+
+**If the project already has custom indexes, compare them first.** Index
+deployment can remove indexes not represented in this repository. New indexes
+may take a few minutes to build. Firestore error messages also offer a direct
+link to create a missing index. The existing security rules are unchanged.
+
+Search is a case-insensitive **title prefix** search; when a search begins
+`BK-`, it searches the generated SKU prefix instead. Genre is an exact match.
+Filters run in Firestore before each 10-item cursor page. Previous pages are
+cached in memory, and counts are aggregation queries (not full collection
+downloads). Indexes and counts use Spark's free Firestore quota.
+
+SKU is generated automatically and reserved atomically with the new product.
+It cannot be edited; archiving keeps it reserved. Prices entered as pesos are
+stored as integer centavos. New Arrivals will use `createdAt` in a later phase,
+and the customer storefront still uses its existing demo catalog until Phase 6.
+Overview counts are intentionally not connected until Phase 5.
+
+For a **local-only UI preview**, `.env.local` may contain
+`VITE_DEV_ADMIN_BYPASS=true`. Restart Vite after changing it. The bypass runs
+only in Vite development mode on `localhost`/`127.0.0.1`; a production build
+does not accept it. It never grants a Firebase claim or bypasses Firestore
+Security Rules. To read or write products locally, still sign in with a real
+Firebase admin account. Never set this flag in Vercel.

@@ -1,6 +1,7 @@
 import { Pagination, PaginationButton, PaginationContent, PaginationItem } from '../../../components/ui/Pagination.jsx'
+import { productPageSize } from '../../products/productValidation.js'
 
-export const adminPageSize = 10
+const adminPageSize = productPageSize
 
 export default function ProductPagination({ page, total, onPageChange, loading = false, connected = false }) {
   const pageCount = total === null ? 1 : Math.max(1, Math.ceil(total / adminPageSize))

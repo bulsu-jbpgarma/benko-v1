@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { Avatar, AvatarFallback } from '../components/ui/Avatar.jsx'
 import { useAuth } from '../features/auth/context/useAuth.js'
+import { localAdminBypass } from '../features/auth/devAdminBypass.js'
 import StoreIcon from '../features/manga/components/StoreIcon.jsx'
 
 const navItemClass = 'flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-bold hover:bg-field focus-visible:outline-offset-[-2px]'
@@ -134,6 +135,11 @@ export default function AdminLayout() {
           <span className="font-display text-lg font-bold tracking-[.12em] uppercase">BENKO <span className="text-accent">/</span> Admin</span>
           <span className="ms-auto hidden max-w-48 truncate text-sm text-muted sm:block" title={user?.email}>{user?.email}</span>
         </header>
+        {localAdminBypass && (
+          <p role="status" className="border-b border-accent bg-surface px-4 py-2 text-sm text-link sm:px-8">
+            Local development bypass: admin pages are visible, but Firestore still requires a real admin account.
+          </p>
+        )}
         <main id="admin-main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8 sm:py-10">
           <Outlet />
         </main>
