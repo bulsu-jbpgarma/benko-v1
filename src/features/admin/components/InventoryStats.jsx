@@ -4,7 +4,7 @@ export const LOW_STOCK_THRESHOLD = 5
 
 const metrics = [
   { key: 'total', label: 'Total products', detail: 'Not archived' },
-  { key: 'inStock', label: 'In stock', detail: 'At least 1 copy' },
+  { key: 'inStock', label: 'In stock', detail: 'More than 5 copies' },
   { key: 'lowStock', label: 'Low stock', detail: `1–${LOW_STOCK_THRESHOLD} copies` },
   { key: 'outOfStock', label: 'Out of stock', detail: '0 copies' },
 ]

@@ -7,6 +7,30 @@ import { makeSku, normalizeTitle, productPageSize, validateProduct } from '../pr
 import { db } from './firestore.js'
 
 const products = collection(db, 'products')
+const inventoryStatuses = ['draft', 'active']
+
+function inventoryQuery(...constraints) {
+  return query(products, where('status', 'in', inventoryStatuses), ...constraints)
+}
+
+async function count(queryRef) {
+  const snapshot = await getCountFromServer(queryRef)
+  return snapshot.data().count
+}
+
+export async function getInventoryStats() {
+  const [total, inStock, lowStock, outOfStock] = await Promise.all([
+    count(inventoryQuery()),
+    count(inventoryQuery(where('stock', '>', 5))),
+    count(inventoryQuery(where('stock', '>=', 1), where('stock', '<=', 5))),
+    count(inventoryQuery(where('stock', '==', 0))),
+  ])
+  return { total, inStock, lowStock, outOfStock }
+}
+
+function notifyProductMutation() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('benko:products-changed'))
+}
 
 export class ProductValidationError extends Error {
   constructor(errors) {
@@ -69,6 +93,7 @@ export async function createProduct(input) {
         })
         transaction.set(skuRef, { productId: productRef.id })
       })
+      notifyProductMutation()
       return productRef.id
     } catch (error) {
       if (error.message !== 'sku-collision') throw error
@@ -80,8 +105,10 @@ export async function createProduct(input) {
 export async function updateProduct(id, input) {
   const data = validated(input)
   await updateDoc(doc(products, id), { ...data, updatedAt: serverTimestamp() })
+  notifyProductMutation()
 }
 
 export async function archiveProduct(id) {
   await updateDoc(doc(products, id), { status: 'archived', updatedAt: serverTimestamp() })
+  notifyProductMutation()
 }

@@ -69,9 +69,23 @@ was source-checked but live cover selection and Firestore persistence after a
 refresh remain unverified here because no authenticated admin session was
 available. The existing Phase 3 verification status above remains unchanged.
 
-**No dashboard statistics, storefront migration, Storage or paid services are
-included.** Firestore emulator tests do not prove deployed index availability or
-rule parity; do not treat the route bypass as authorization.
+### Phase 5 dashboard statistics
+
+`useInventoryStats` loads four Firestore count aggregations rather than
+downloading products: total non-archived, stock `> 5`, stock `1–5`, and stock
+`== 0`. Archived products are excluded by the shared `draft`/`active` status
+constraint. The dashboard shows skeletons while loading, em dashes until a
+successful result, an error with retry, and an empty message only after a
+successful zero-count response. Product mutations dispatch a local
+`benko:products-changed` event so an already-mounted dashboard refreshes after
+create, update, or archive; returning to the dashboard also performs one load.
+The status/stock composite index is declared in `firestore.indexes.json`.
+
+Phase 5 checks: lint and production build pass. Aggregation behavior and
+refresh after authenticated live mutations remain unverified without a live
+admin session; the existing emulator rule/query tests remain passing.
+**No storefront migration, Storage, sales, revenue, customer or order metrics
+are included.**
 
 Audit date: 2026-12-30. Scope: tracked application source, configuration, and project documentation at commit `89bf38e`.
 
