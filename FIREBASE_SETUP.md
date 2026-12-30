@@ -192,3 +192,13 @@ npm run cleanup:seeded-products
 Both commands require their explicit `--confirm` package-script flag and refuse
 to run without the project ID, ADC, or expected manifest state. No seed or
 cleanup command was executed during development.
+
+To replace generic descriptions on the existing seeded products with cached
+MangaDex synopses, run:
+
+```powershell
+npm run refresh:seed-descriptions
+```
+
+This updates only manifest-listed seeded descriptions and `updatedAt`; titles,
+prices, stock, status, covers and SKU reservations are unchanged.

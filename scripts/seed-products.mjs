@@ -1,11 +1,12 @@
 // Development-only inventory tool. Run locally with ADC; never import this in the web app.
 import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { getFirestore, Timestamp } from 'firebase-admin/firestore'
-import { mangaQuery } from '../src/features/manga/services/mangaDex.js'
+import { mangaDetailPath, mangaQuery } from '../src/features/manga/services/mangaDex.js'
 import { getCoverUrl, toMangaMetadata } from '../src/features/manga/services/mangaMetadata.js'
 
 const projectId = process.env.FIREBASE_PROJECT_ID
 const confirm = process.argv.includes('--confirm')
+const refreshDescriptions = process.argv.includes('--refresh-descriptions')
 const manifestId = 'benko-development-seed-v1'
 const manifestRef = () => getFirestore().collection('seedManifests').doc(manifestId)
 const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds))
@@ -42,7 +43,7 @@ async function mangaCover(title, cache) {
   const covers = (await coversResponse.json()).data ?? []
   const cover = covers.find((entry) => entry.attributes?.fileName)
   if (!cover) throw new Error(`No usable volume cover for "${title}".`)
-  const result = { id: manga.id, fileName: cover.attributes.fileName }
+  const result = { id: manga.id, fileName: cover.attributes.fileName, description: manga.description }
   cache.set(title, result)
   await sleep(350)
   return result
@@ -82,6 +83,7 @@ async function seed() {
     const createdAt = Timestamp.fromMillis(Date.now() - (59 - index) * 86400000)
     const productRef = db.collection('products').doc(`seed-${runId}-${String(index + 1).padStart(2, '0')}`)
     const data = productRecord(index, { ...entry.cover, title: entry.title }, entry.author, entry.genre, createdAt)
+    data.description = entry.cover.description || `Development sample inventory for ${entry.title}.`
     await db.runTransaction(async (transaction) => {
       const skuRef = db.collection('productSkus').doc(data.sku)
       if ((await transaction.get(skuRef)).exists) throw new Error(`SKU already exists: ${data.sku}`)
@@ -108,8 +110,40 @@ async function cleanup() {
   console.log('Seed products archived; no product or SKU documents were deleted.')
 }
 
+async function refreshSeedDescriptions() {
+  if (!projectId || !confirm) throw new Error('Usage: FIREBASE_PROJECT_ID=<project-id> node scripts/seed-products.mjs --refresh-descriptions --confirm')
+  initializeApp({ credential: applicationDefault(), projectId })
+  const db = getFirestore()
+  const manifest = await manifestRef().get()
+  if (!manifest.exists || manifest.data().state !== 'active') throw new Error('No active BENKO development seed manifest found.')
+  const cache = new Map()
+  let updated = 0
+  for (const id of manifest.data().productIds ?? []) {
+    const ref = db.collection('products').doc(id)
+    const snapshot = await ref.get()
+    if (!snapshot.exists || !snapshot.data().mangaId) continue
+    const mangaId = snapshot.data().mangaId
+    let description = cache.get(mangaId)
+    if (description === undefined) {
+      const path = mangaDetailPath(mangaId)
+      if (!path) continue
+      const response = await fetch(`https://api.mangadex.org${path}`, {
+        headers: { Accept: 'application/json', 'User-Agent': 'BENKO development seed tool' },
+      })
+      if (!response.ok) throw new Error(`MangaDex detail failed for ${mangaId} (${response.status}).`)
+      description = toMangaMetadata((await response.json()).data)?.description || ''
+      cache.set(mangaId, description)
+      await sleep(350)
+    }
+    await ref.update({ description, updatedAt: Timestamp.now() })
+    updated += 1
+  }
+  console.log(`Updated descriptions for ${updated} seeded products. No other products were changed.`)
+}
+
 try {
-  if (process.argv.includes('--cleanup')) await cleanup()
+  if (refreshDescriptions) await refreshSeedDescriptions()
+  else if (process.argv.includes('--cleanup')) await cleanup()
   else await seed()
 } catch (error) {
   console.error(error.message)

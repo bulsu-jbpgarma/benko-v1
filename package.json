@@ -10,6 +10,7 @@
     "test:rules": "npx firebase-tools emulators:exec --project demo-benko-rules --only firestore \"node --test tests/firestore.rules.test.mjs\"",
     "seed:products": "node scripts/seed-products.mjs --confirm",
     "cleanup:seeded-products": "node scripts/seed-products.mjs --cleanup --confirm",
+    "refresh:seed-descriptions": "node scripts/seed-products.mjs --refresh-descriptions --confirm",
     "preview": "vite preview"
   },
   "dependencies": {
