@@ -9,7 +9,7 @@ export default function CatalogCard({ manga, product, quantity, onAdd, browsing,
   const state = { browsing }
 
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-border bg-surface">
+    <article className="group/card flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-border bg-surface transition-transform duration-200 hover:z-10 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100">
       <div className="relative isolate grid min-h-72 place-items-center overflow-hidden border-b border-border bg-field px-2 py-4 sm:min-h-80 sm:px-3 sm:py-5">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <CoverBackdrop manga={manga} />
