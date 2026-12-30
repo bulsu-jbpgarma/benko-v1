@@ -11,7 +11,7 @@ export default function AccountPage({ orders = false }) {
     <AuthLayout>
       <Helmet>
         <title>Your account | Benko</title>
-        <meta name="description" content="Manage your Benko demo account." />
+        <meta name="description" content="Manage your Benko account." />
       </Helmet>
       <section
         className="min-w-0 self-center rounded-lg border border-border bg-linear-145 from-surface to-background p-[clamp(1.25rem,3vw,2.5rem)] shadow-xl/20"
@@ -24,9 +24,9 @@ export default function AccountPage({ orders = false }) {
 
         <dl className="grid gap-1.5 text-sm">
           <dt className="text-xs font-bold tracking-widest text-link uppercase">Signed in as</dt>
-          <dd className="min-w-0 break-words text-base font-bold">{user.email}</dd>
+          <dd className="min-w-0 break-words text-base font-bold">{user.email || user.displayName || 'Benko reader'}</dd>
         </dl>
-        <p className="mt-4 text-[.8125rem] text-muted">Preview only. This is a local demo session; checkout isn’t connected yet.</p>
+        <p className="mt-4 text-[.8125rem] text-muted">Checkout isn’t connected yet.</p>
         {orders && (
           <section className="mt-4 border-t border-border pt-4" aria-labelledby="orders-title">
             <h3 id="orders-title" className="font-bold">Order history</h3>

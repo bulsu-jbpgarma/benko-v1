@@ -1,38 +1,54 @@
 import { useEffect, useState } from 'react'
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+} from 'firebase/auth'
 import { toast } from 'sonner'
-import { DEMO_EMAIL } from '../demoCredentials.js'
 import { AuthContext } from './authContext.js'
+import { auth } from '../firebase.js'
 import useCart from '../../manga/hooks/useCart.js'
 import { getCartProduct } from '../../manga/products.js'
 
-const storageKey = 'benko-session'
-
-function loadUser() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey))
-    if (saved?.email?.toLowerCase() !== DEMO_EMAIL) return null
-    return {
-      email: DEMO_EMAIL,
-      displayName: typeof saved.displayName === 'string' ? saved.displayName.trim() : '',
-      username: typeof saved.username === 'string' ? saved.username.trim() : '',
-    }
-  } catch {
-    return null
+function publicUser(firebaseUser) {
+  if (!firebaseUser) return null
+  return {
+    uid: firebaseUser.uid,
+    email: firebaseUser.email,
+    displayName: firebaseUser.displayName,
   }
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(loadUser)
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
   const { items, itemCount, changeQuantity, clearCart } = useCart()
 
   useEffect(() => {
-    try {
-      if (user) localStorage.setItem(storageKey, JSON.stringify(user))
-      else localStorage.removeItem(storageKey)
-    } catch {
-      // The demo session still works in memory when storage is unavailable.
-    }
-  }, [user])
+    return onAuthStateChanged(auth, (firebaseUser) => {
+      try {
+        localStorage.removeItem('benko-session')
+        const owner = localStorage.getItem('benko-cart-owner')
+        if (!firebaseUser || owner !== firebaseUser.uid) clearCart()
+        if (firebaseUser) localStorage.setItem('benko-cart-owner', firebaseUser.uid)
+        else localStorage.removeItem('benko-cart-owner')
+      } catch {
+        if (!firebaseUser) clearCart()
+      }
+      setUser(publicUser(firebaseUser))
+      setLoading(false)
+    }, () => {
+      clearCart()
+      setUser(null)
+      setLoading(false)
+    })
+  }, [clearCart])
 
   function addToCart(product, quantity, title) {
     if (!product?.stock || !Number.isSafeInteger(quantity) || quantity <= 0) return false
@@ -46,28 +62,49 @@ export function AuthProvider({ children }) {
     return true
   }
 
+  function completeSignIn(intent) {
+    const added = intent?.type === 'add-to-cart' && typeof intent.productId === 'string'
+      && addToCart(getCartProduct(intent.productId), intent.quantity ?? 1, intent.title)
+    if (!added) toast.success('Signed in successfully.', { toasterId: 'storefront' })
+  }
+
   const value = {
     user,
-    items: user ? items : [],
-    itemCount: user ? itemCount : 0,
+    loading,
+    items: user && !loading ? items : [],
+    itemCount: user && !loading ? itemCount : 0,
     changeQuantity: (product, difference, title) => {
-      if (user) changeQuantity(product, difference, title)
+      if (auth.currentUser && !loading) changeQuantity(product, difference, title)
     },
-    addToCart: (product, quantity, title) => Boolean(user) && addToCart(product, quantity, title),
-    signIn: (email, intent) => {
-      if (String(email).trim().toLowerCase() !== DEMO_EMAIL) return false
-      setUser(user ?? { email: DEMO_EMAIL })
-      const added = intent?.type === 'add-to-cart' && typeof intent.productId === 'string'
-        && addToCart(getCartProduct(intent.productId), intent.quantity ?? 1, intent.title)
-      if (!added) {
-        toast.success('Signed in successfully.', { toasterId: 'storefront' })
+    addToCart: (product, quantity, title) => Boolean(auth.currentUser) && !loading && addToCart(product, quantity, title),
+    signIn: async (email, password, remember, intent) => {
+      await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence)
+      const credential = await signInWithEmailAndPassword(auth, email, password)
+      completeSignIn(intent)
+      return credential.user
+    },
+    signUp: async (email, password, intent) => {
+      await setPersistence(auth, browserLocalPersistence)
+      const credential = await createUserWithEmailAndPassword(auth, email, password)
+      completeSignIn(intent)
+      return credential.user
+    },
+    signInWithGoogle: async (remember, intent) => {
+      await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence)
+      const credential = await signInWithPopup(auth, new GoogleAuthProvider())
+      completeSignIn(intent)
+      return credential.user
+    },
+    signOut: async () => {
+      try {
+        await firebaseSignOut(auth)
+        clearCart()
+        toast.success('Signed out.', { toasterId: 'storefront' })
+        return true
+      } catch {
+        toast.error('Could not sign out. Please try again.', { toasterId: 'storefront' })
+        return false
       }
-      return true
-    },
-    signOut: () => {
-      clearCart()
-      setUser(null)
-      toast.success('Signed out.', { toasterId: 'storefront' })
     },
   }
 

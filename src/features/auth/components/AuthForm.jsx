@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet'
 import { Link, useLocation, useNavigate } from 'react-router'
 import AuthLayout from '../../../layouts/AuthLayout.jsx'
-import { DEMO_EMAIL, DEMO_PASSWORD } from '../demoCredentials.js'
 import { useAuth } from '../context/useAuth.js'
 
 const labelClass = 'text-sm font-semibold leading-none'
@@ -29,12 +28,30 @@ function GoogleMark() {
   )
 }
 
+function authErrorMessage(error) {
+  switch (error?.code) {
+    case 'auth/invalid-email': return 'Enter a valid email address.'
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found': return 'Incorrect email or password.'
+    case 'auth/email-already-in-use': return 'An account with this email already exists.'
+    case 'auth/weak-password': return 'Use a stronger password (at least 6 characters).'
+    case 'auth/operation-not-allowed': return 'This sign-in method is not enabled yet.'
+    case 'auth/unauthorized-domain': return 'This website is not authorized for Google sign-in.'
+    case 'auth/popup-blocked': return 'Allow pop-ups to sign in with Google.'
+    case 'auth/too-many-requests': return 'Too many attempts. Please try again later.'
+    case 'auth/network-request-failed': return 'Check your connection and try again.'
+    default: return 'Could not sign in. Please try again.'
+  }
+}
+
 export default function AuthForm({ signingUp }) {
   const [message, setMessage] = useState('')
   const [errors, setErrors] = useState({ email: '', password: '' })
   const [passwordVisible, setPasswordVisible] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const titleRef = useRef(null)
-  const { signIn } = useAuth()
+  const { signIn, signUp, signInWithGoogle } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const submitted = useRef(false)
@@ -43,15 +60,23 @@ export default function AuthForm({ signingUp }) {
     titleRef.current?.focus({ preventScroll: true })
   }, [])
 
-  function handleSubmit(event) {
+  function finishSignIn() {
+    submitted.current = true
+    navigate(location.state?.from || '/', {
+      replace: true,
+      state: { browsing: location.state?.browsing },
+    })
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault()
-    if (submitted.current) return
+    if (submitted.current || submitting) return
     const data = new FormData(event.currentTarget)
     const email = String(data.get('email') || '').trim()
     const password = String(data.get('password') || '')
     const nextErrors = {
-      email: email.toLowerCase() !== DEMO_EMAIL ? 'Enter the valid Benko demo email.' : '',
-      password: password !== DEMO_PASSWORD ? 'Incorrect password.' : '',
+      email: '',
+      password: signingUp && password.length < 8 ? 'Use at least 8 characters.' : '',
     }
 
     setErrors(nextErrors)
@@ -60,12 +85,29 @@ export default function AuthForm({ signingUp }) {
       return
     }
 
-    if (signIn(email, location.state?.intent)) {
-      submitted.current = true
-      navigate(location.state?.from || '/', {
-        replace: true,
-        state: { browsing: location.state?.browsing },
-      })
+    setSubmitting(true)
+    try {
+      if (signingUp) await signUp(email, password, location.state?.intent)
+      else await signIn(email, password, Boolean(data.get('remember')), location.state?.intent)
+      finishSignIn()
+    } catch (error) {
+      setMessage(authErrorMessage(error))
+      setSubmitting(false)
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    if (submitted.current || submitting) return
+    setSubmitting(true)
+    setMessage('')
+    try {
+      await signInWithGoogle(Boolean(document.querySelector('#remember')?.checked), location.state?.intent)
+      finishSignIn()
+    } catch (error) {
+      if (error?.code !== 'auth/popup-closed-by-user' && error?.code !== 'auth/cancelled-popup-request') {
+        setMessage(authErrorMessage(error))
+      }
+      setSubmitting(false)
     }
   }
 
@@ -73,7 +115,7 @@ export default function AuthForm({ signingUp }) {
     <AuthLayout>
       <Helmet>
         <title>{signingUp ? 'Create an account' : 'Sign in'} | Benko</title>
-        <meta name="description" content={signingUp ? 'Create a Benko demo account to browse physical manga volumes.' : 'Sign in to your Benko demo account.'} />
+        <meta name="description" content={signingUp ? 'Create a Benko account to shop physical manga volumes.' : 'Sign in to your Benko account.'} />
       </Helmet>
       <section
         className="min-w-0 self-center rounded-lg border border-border bg-linear-145 from-surface to-background p-[clamp(1.25rem,3vw,2.5rem)] shadow-xl/20"
@@ -135,22 +177,23 @@ export default function AuthForm({ signingUp }) {
 
         {!signingUp && (
           <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-muted">
-            <input className="accent-action" name="remember" type="checkbox" />
+            <input className="accent-action" id="remember" name="remember" type="checkbox" defaultChecked />
             Remember me
           </label>
         )}
 
-        <button className={`${buttonClass} border-transparent bg-action uppercase hover:bg-action-hover`} type="submit">
-          {signingUp ? 'Create account' : 'Log in'}
+        <button className={`${buttonClass} border-transparent bg-action uppercase hover:bg-action-hover disabled:opacity-60`} type="submit" disabled={submitting}>
+          {submitting ? 'Please wait…' : signingUp ? 'Create account' : 'Log in'}
         </button>
       </form>
 
       <div role="separator" className="my-4 flex items-center gap-3 text-xs font-semibold tracking-wider text-muted uppercase before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">or</div>
 
       <button
-        className={`${buttonClass} gap-2.5 border-field-border bg-transparent hover:bg-field`}
+        className={`${buttonClass} gap-2.5 border-field-border bg-transparent hover:bg-field disabled:opacity-60`}
         type="button"
-        onClick={() => setMessage('Google sign-in isn’t connected yet.')}
+        onClick={handleGoogleSignIn}
+        disabled={submitting}
       >
         <GoogleMark />
         Continue with Google
@@ -163,7 +206,7 @@ export default function AuthForm({ signingUp }) {
         </Link>
       </p>
       <div className="border-t border-border pt-3 text-center text-[.8125rem] text-muted">
-        <p id="auth-preview">Preview only. Submitting creates a local demo session.</p>
+        <p id="auth-preview">Sign in securely with Firebase Authentication.</p>
         <p className="mt-2 text-link empty:mt-0" role="status">{message}</p>
       </div>
       </section>

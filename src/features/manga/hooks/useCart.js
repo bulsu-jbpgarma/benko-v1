@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getCartProduct } from '../products.js'
 
 const storageKey = 'benko-cart'
@@ -20,6 +20,7 @@ function loadCart() {
 
 export default function useCart() {
   const [cart, setCart] = useState(loadCart)
+  const clearCart = useCallback(() => setCart({}), [])
 
   useEffect(() => {
     try {
@@ -44,5 +45,5 @@ export default function useCart() {
   const items = Object.entries(cart).map(([id, entry]) => ({ product: getCartProduct(id), ...entry }))
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
 
-  return { items, itemCount, changeQuantity, clearCart: () => setCart({}) }
+  return { items, itemCount, changeQuantity, clearCart }
 }
